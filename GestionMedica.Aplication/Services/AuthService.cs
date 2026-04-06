@@ -49,16 +49,23 @@ namespace GestionMedica.Aplication.Services
             var token = GenerarJwtToken(usuario, userRoles);
 
             var rolPrincipal = userRoles.FirstOrDefault() ?? "SinRol";
-            // Normalizar a los nombres del prompt (PascalCase)
-            rolPrincipal = rolPrincipal switch
+            // Normalizar a los nombres del prompt (PascalCase) PARA EL FRONTEND
+            var rolNormalizado = rolPrincipal.ToUpper();
+            var rolParaFront = rolNormalizado switch
             {
                 "ADMINISTRADOR" => "Director",
+                "DIRECTOR" => "Director",
                 "ENCARGADO" => "Encargado",
                 "MEDICO" => "Medico",
+                "DOCTOR" => "Medico",
+                "DOCTORA" => "Medico",
                 "ENFERMERA" => "Enfermera",
+                "ENFERMERO" => "Enfermera",
                 "SECRETARIA" => "Secretaria",
                 "RECEPCIONISTA" => "Recepcionista",
-                _ => rolPrincipal
+                "FARMACEUTICO" => "Farmaceutico",
+                "FARMACEUTICA" => "Farmaceutico",
+                _ => rolPrincipal // Mantener original si no hay match
             };
 
             return new AuthResponseDTO
@@ -67,7 +74,7 @@ namespace GestionMedica.Aplication.Services
                 Username = usuario.Username,
                 Nombre = nombreCompleto,
                 UsuarioId = usuario.Id,
-                Rol = rolPrincipal,
+                Rol = rolParaFront,
                 AccesoFinanzas = usuario.AccesoFinanzas,
                 MedicoId = (await _personalMedicoRepo.ObtenerTodosAsync())
                     .FirstOrDefault(pm => pm.PersonaId == usuario.PersonaId)?.Id

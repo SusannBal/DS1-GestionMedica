@@ -24,6 +24,15 @@ namespace GestionMedica.Aplication.Services
             if (dto.UsuarioId <= 0) throw new Exception("UsuarioId inválido.");
             if (dto.RolId <= 0) throw new Exception("RolId inválido.");
             
+            // Reemplazar roles existentes (Lógica de Rol Principal)
+            var existentes = await _repo.ObtenerTodosAsync();
+            var filtrados = existentes.FindAll(ur => ur.UsuarioId == dto.UsuarioId);
+            
+            foreach (var r in filtrados)
+            {
+                await _repo.EliminarAsync(r.Id);
+            }
+
             var entity = new UsuarioRol
             {
                 UsuarioId = dto.UsuarioId,

@@ -16,7 +16,7 @@ export const ROL_MODULES = {
   [ROLES.DIRECTOR]:      ['dashboard','pacientes','agenda','triaje','consulta','farmacia','facturacion','reportes','config'],
   [ROLES.ENCARGADO]:     ['dashboard','pacientes','agenda','triaje','consulta','farmacia','facturacion','reportes','config'],
   [ROLES.MEDICO]:        ['dashboard','pacientes','consulta','triaje'],
-  [ROLES.ENFERMERA]:     ['dashboard','triaje'],
+  [ROLES.ENFERMERA]:     ['dashboard','triaje','agenda','pacientes'],
   [ROLES.SECRETARIA]:    ['dashboard','pacientes','agenda','facturacion','reportes'],
   [ROLES.RECEPCIONISTA]: ['dashboard','pacientes','agenda'],
   [ROLES.FARMACEUTICO]:  ['dashboard','farmacia'],

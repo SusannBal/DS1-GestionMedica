@@ -15,13 +15,23 @@ const DashboardRouter = () => {
 
   const renderDashboard = () => {
     switch (rol) {
-      case ROLES.DIRECTOR:      return <DirectorDashboard />;
-      case ROLES.ENCARGADO:     return <DirectorDashboard />; // Encargado shares Director view
-      case ROLES.MEDICO:        return <MedicoDashboard />;
-      case ROLES.ENFERMERA:     return <EnfermeraDashboard />;
-      case ROLES.SECRETARIA:    return <SecretariaDashboard />;
-      case ROLES.RECEPCIONISTA: return <RecepcionistaDashboard />;
-      case ROLES.FARMACEUTICO:  return <FarmaceuticoDashboard />;
+      case ROLES.DIRECTOR:
+      case 'Director':
+      case 'ADMINISTRADOR':     return <DirectorDashboard />;
+      case ROLES.ENCARGADO:
+      case 'Encargado':         return <DirectorDashboard />; 
+      case ROLES.MEDICO:
+      case 'Medico':
+      case 'Doctor':
+      case 'DOCTOR':            return <MedicoDashboard />;
+      case ROLES.ENFERMERA:
+      case 'Enfermera':         return <EnfermeraDashboard />;
+      case ROLES.SECRETARIA:
+      case 'Secretaria':        return <SecretariaDashboard />;
+      case ROLES.RECEPCIONISTA:
+      case 'Recepcionista':     return <RecepcionistaDashboard />;
+      case ROLES.FARMACEUTICO:
+      case 'Farmaceutico':      return <FarmaceuticoDashboard />;
       default: return <div className="p-8 bg-amber-50 text-amber-700 rounded-2xl">Rol no reconocido para el dashboard.</div>;
     }
   };

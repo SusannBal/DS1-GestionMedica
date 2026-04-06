@@ -36,15 +36,22 @@ namespace GestionMedica.Api.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Crear(TriajeDTO dto)
+        public async Task<IActionResult> Crear([FromBody] TriajeDTO dto)
         {
+            if (!ModelState.IsValid)
+            {
+                var errors = string.Join(" | ", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage));
+                return BadRequest($"Error de Validación: {errors}");
+            }
+
             try
             {
                 await _service.Crear(dto);
-                return Ok();
+                return Ok(new { message = "Triaje registrado con éxito" });
             }
             catch (Exception ex)
             {
+                // Devolver el mensaje exacto para depuración en el frontend
                 return BadRequest(ex.Message);
             }
         }

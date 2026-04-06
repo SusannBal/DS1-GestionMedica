@@ -58,9 +58,12 @@ namespace GestionMedica.Api.Controllers
         }
 
         [HttpGet("medico/{medicoId}")]
-        public async Task<IActionResult> ObtenerPorMedico(int medicoId)
+        public async Task<IActionResult> ObtenerPorMedico(int medicoId, [FromQuery] string? fecha = null, [FromQuery] string? estado = null)
         {
-            var result = await _service.ObtenerPorMedico(medicoId);
+            DateTime? dFecha = null;
+            if (!string.IsNullOrEmpty(fecha) && DateTime.TryParse(fecha, out var d)) dFecha = d;
+            
+            var result = await _service.ObtenerPorMedico(medicoId, dFecha, estado);
             return Ok(result);
         }
 

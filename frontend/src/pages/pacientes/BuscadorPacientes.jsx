@@ -162,7 +162,7 @@ const BuscadorPacientes = () => {
                         className="!p-1.5"
                         icon={CalendarIcon} 
                         title="Agendar Cita"
-                        onClick={() => navigate(`/agenda/nueva?pacienteId=${p.id}`)}
+                        onClick={() => navigate(`/agenda?pacienteId=${p.id}&action=new`)}
                       />
                        <Button 
                         variant="ghost" 

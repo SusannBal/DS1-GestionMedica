@@ -16,10 +16,10 @@ namespace GestionMedica.Aplication.Services
             _repo = repo;
         }
 
-        public async Task<List<MedicamentoDTO>> ObtenerTodos()
+        public async Task<List<GestionMedica.Aplication.DTOs.MedicamentoDTO>> ObtenerTodos()
         {
             var medicamentos = await _repo.ObtenerTodosAsync();
-            return medicamentos.Select(m => new MedicamentoDTO
+            return medicamentos.Select(m => new GestionMedica.Aplication.DTOs.MedicamentoDTO
             {
                 Id = m.Id,
                 Nombre = m.Nombre,
@@ -31,6 +31,34 @@ namespace GestionMedica.Aplication.Services
         }
 
         public async Task<Medicamento?> ObtenerPorId(int id) => await _repo.ObtenerPorIdAsync(id);
+
+        public async Task<Medicamento> Crear(GestionMedica.Aplication.DTOs.MedicamentoDTO dto)
+        {
+            var entity = new Medicamento
+            {
+                Nombre = dto.Nombre,
+                Presentacion = dto.Presentacion,
+                PrecioUnitario = dto.PrecioUnitario,
+                StockMinimo = dto.StockMinimo
+            };
+            await _repo.CrearAsync(entity);
+            return entity;
+        }
+
+        public async Task Actualizar(int id, GestionMedica.Aplication.DTOs.MedicamentoDTO dto)
+        {
+            var entity = await _repo.ObtenerPorIdAsync(id);
+            if (entity == null) throw new Exception("Medicamento no encontrado");
+
+            entity.Nombre = dto.Nombre;
+            entity.Presentacion = dto.Presentacion;
+            entity.PrecioUnitario = dto.PrecioUnitario;
+            entity.StockMinimo = dto.StockMinimo;
+
+            await _repo.ActualizarAsync(entity);
+        }
+
+        public async Task Eliminar(int id) => await _repo.EliminarAsync(id);
         
         public async Task DescontarStock(int medicamentoId, int cantidad)
         {

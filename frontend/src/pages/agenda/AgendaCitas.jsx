@@ -16,7 +16,7 @@ import {
   HeartIcon,
   CreditCardIcon
 } from '@heroicons/react/24/outline';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import PanelWhatsApp from './PanelWhatsApp';
 import AgendaNuevaCita from './AgendaNuevaCita';
 
@@ -28,20 +28,33 @@ const AgendaCitas = () => {
   const [citas, setCitas] = useState([]);
   const [loading, setLoading] = useState(false);
   const [showWhatsApp, setShowWhatsApp] = useState(false);
+  const [searchParams] = useSearchParams();
   const [showNuevaCita, setShowNuevaCita] = useState(false);
 
+  useEffect(() => {
+    const pacienteId = searchParams.get('pacienteId');
+    if (pacienteId) {
+      setShowNuevaCita(true);
+    }
+  }, [searchParams]);
+
   const fetchCitas = async () => {
+    if (rol === ROLES.MEDICO && !user?.medicoId) {
+       return setCitas([]); // Evitar error 404/400 si el perfil no está vinculado
+    }
+    
     setLoading(true);
     try {
       const dateStr = viewDate.toISOString().split('T')[0];
       const params = { fecha: dateStr };
       
       // If Doctor, only their appointments
+      let data;
       if (rol === ROLES.MEDICO) {
-        params.medicoId = user?.usuarioId;
+        data = await agendaService.getByMedico(user?.medicoId, params);
+      } else {
+        data = await agendaService.getAll(params);
       }
-
-      const data = await agendaService.getAll(params);
       setCitas(data);
     } catch (err) {
       showToast('error', 'Error al cargar la agenda');
@@ -52,7 +65,7 @@ const AgendaCitas = () => {
 
   useEffect(() => {
     fetchCitas();
-  }, [viewDate, rol]);
+  }, [viewDate, rol, user?.medicoId]);
 
   const changeDay = (days) => {
     const newDate = new Date(viewDate);
@@ -71,13 +84,24 @@ const AgendaCitas = () => {
     return colors[estado] || 'bg-neutral-100 text-neutral-800';
   };
 
-  const handleUpdateStatus = async (id, newStatus) => {
+  const handleUpdateStatus = async (id, newStatus, currentCita = {}) => {
     try {
-      await agendaService.update(id, { estado: newStatus });
+      const payload = {
+        ...currentCita,
+        estado: newStatus,
+        fechaHora: currentCita.fecha || newStatus === 'Atendido' ? new Date().toISOString() : viewDate.toISOString()
+      };
+      // Clean up navigation properties to avoid circular refs or backend errors
+      delete payload.paciente;
+      delete payload.medico;
+      delete payload.personalMedico;
+      delete payload.usuario;
+
+      await agendaService.update(id, payload);
       showToast('success', `Cita actualizada a ${newStatus}`);
       fetchCitas();
     } catch (err) {
-      showToast('error', 'Error al actualizar estado');
+      showToast('error', 'Error al actualizar estado: ' + (err.response?.data || err.message));
     }
   };
 
@@ -145,7 +169,7 @@ const AgendaCitas = () => {
                   <div>
                     <p className="text-sm font-bold text-neutral-800">{cita.paciente?.persona?.nombre} {cita.paciente?.persona?.apellido}</p>
                     <p className="text-xs text-neutral-400 flex items-center gap-1">
-                      <UserIcon className="w-3 h-3" /> Dr. {cita.medico?.persona?.apellido || 'Asignado'}
+                      <UserIcon className="w-3 h-3" /> Dr. {cita.personalMedico?.persona?.apellido || 'Asignado'}
                     </p>
                   </div>
                 </div>
@@ -163,7 +187,7 @@ const AgendaCitas = () => {
                       size="sm" 
                       className="text-amber-600 hover:bg-amber-50" 
                       icon={HeartIcon}
-                      onClick={() => navigate(`/triaje/nuevo?pacienteId=${cita.pacienteId}&consultaId=${cita.id}&nombre=${cita.paciente?.persona?.nombre}+${cita.paciente?.persona?.apellido}`)}
+                      onClick={() => navigate(`/triaje?pacienteId=${cita.pacienteId}&consultaId=${cita.id}&nombre=${cita.paciente?.persona?.nombre}+${cita.paciente?.persona?.apellido}`)}
                     >
                       Triaje
                     </Button>
@@ -172,7 +196,7 @@ const AgendaCitas = () => {
                       size="sm" 
                       className="text-success hover:bg-success/10" 
                       icon={CheckCircleIcon}
-                      onClick={() => handleUpdateStatus(cita.id, 'En atención')}
+                      onClick={() => handleUpdateStatus(cita.id, 'En atención', cita)}
                     >
                       Atender
                     </Button>
@@ -181,7 +205,7 @@ const AgendaCitas = () => {
                       size="sm" 
                       className="text-danger hover:bg-danger/10" 
                       icon={XCircleIcon}
-                      onClick={() => handleUpdateStatus(cita.id, 'Cancelada')}
+                      onClick={() => handleUpdateStatus(cita.id, 'Cancelada', cita)}
                     >
                       Cancelar
                     </Button>

@@ -38,6 +38,12 @@ namespace GestionMedica.Infrastructure.Repositories
                 .FirstOrDefaultAsync(f => f.Id == id);
         }
 
+        public async Task<Factura?> ObtenerPorConsultaIdAsync(int consultaId)
+        {
+            return await _context.Facturas
+                .FirstOrDefaultAsync(f => f.ConsultaId == consultaId);
+        }
+
         public async Task CrearAsync(Factura entity)
         {
             _context.Facturas.Add(entity);
