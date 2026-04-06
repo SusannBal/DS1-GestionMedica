@@ -1,0 +1,53 @@
+import { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { authService } from '@/services/auth';
+
+const AuthContext = createContext(null);
+
+export function AuthProvider({ children }) {
+  const [user, setUser]       = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const storedUser = authService.getUser();
+    if (storedUser && authService.getToken()) {
+      setUser(storedUser);
+    }
+    setLoading(false);
+
+    // Listen for forced logout events (401, inactivity)
+    const handleLogout = () => { setUser(null); };
+    window.addEventListener('auth:logout', handleLogout);
+    return () => window.removeEventListener('auth:logout', handleLogout);
+  }, []);
+
+  const login = useCallback(async (usuario, contrasena) => {
+    const data = await authService.login(usuario, contrasena);
+    // data = { token, rol, nombre }
+    setUser({ ...data }); 
+    return data;
+  }, []);
+
+  const logout = useCallback((reason = 'manual') => {
+    authService.logout();
+    setUser(null);
+    window.dispatchEvent(new CustomEvent('auth:logout', { detail: { reason } }));
+  }, []);
+
+  const value = {
+    user,
+    loading,
+    login,
+    logout,
+    isAuthenticated: !!user,
+    rol: user?.rol ?? null,
+    nombre: user?.nombre ?? '',
+  };
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+export const useAuthContext = () => {
+  const ctx = useContext(AuthContext);
+  if (!ctx) throw new Error('useAuthContext must be used inside AuthProvider');
+  return ctx;
+};

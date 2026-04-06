@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="GestionMedica.Api/GestionMedica.Api.csproj" Id="56e9f894-c7f9-406d-946d-ca09eedb1e39" />
+  <Project Path="GestionMedica.Aplication/GestionMedica.Aplication.csproj" Id="f8b8d34d-5849-476c-8ad5-7348961794d0" />
+  <Project Path="GestionMedica.Domain/GestionMedica.Domain.csproj" Id="12f2b5e2-bf50-45aa-9f2c-0f41fb6da2a8" />
+  <Project Path="GestionMedica.Infrastructure/GestionMedica.Infrastructure.csproj" Id="f7af3074-8775-4c7b-ab9e-2ca96d4f7ffa" />
+</Solution>

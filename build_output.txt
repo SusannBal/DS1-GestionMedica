@@ -1,0 +1,12 @@
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  GestionMedica.Domain -> C:\Users\Susann\Documents\UPDS\7-SEMESTRE\DESARROLLO_DE_SISTEMAS\proy\GestionMedica\GestionMedica.Domain\bin\Debug\net10.0\GestionMedica.Domain.dll
+C:\Users\Susann\Documents\UPDS\7-SEMESTRE\DESARROLLO_DE_SISTEMAS\proy\GestionMedica\GestionMedica.Aplication\Services\MedicamentoService.cs(28,25): error CS1061: "Medicamento" no contiene una definición para "StockMinimo" ni un método de extensión accesible "StockMinimo" que acepte un primer argumento del tipo "Medicamento" (¿falta alguna directiva using o una referencia de ensamblado?) [C:\Users\Susann\Documents\UPDS\7-SEMESTRE\DESARROLLO_DE_SISTEMAS\proy\GestionMedica\GestionMedica.Aplication\GestionMedica.Aplication.csproj]
+
+ERROR al compilar.
+
+C:\Users\Susann\Documents\UPDS\7-SEMESTRE\DESARROLLO_DE_SISTEMAS\proy\GestionMedica\GestionMedica.Aplication\Services\MedicamentoService.cs(28,25): error CS1061: "Medicamento" no contiene una definición para "StockMinimo" ni un método de extensión accesible "StockMinimo" que acepte un primer argumento del tipo "Medicamento" (¿falta alguna directiva using o una referencia de ensamblado?) [C:\Users\Susann\Documents\UPDS\7-SEMESTRE\DESARROLLO_DE_SISTEMAS\proy\GestionMedica\GestionMedica.Aplication\GestionMedica.Aplication.csproj]
+    0 Advertencia(s)
+    1 Errores
+
+Tiempo transcurrido 00:00:00.86
