@@ -2,36 +2,40 @@ import api from './api';
 
 export const farmaciaService = {
   async getAll(params = {}) {
-    // GET /api/Medicamento
-    const { data } = await api.get('/api/Medicamento', { params });
+    // GET /Medicamento
+    const { data } = await api.get('/Medicamento', { params });
     return data;
   },
 
   async getById(id) {
-    const { data } = await api.get(`/api/Medicamento/${id}`);
+    const { data } = await api.get(`/Medicamento/${id}`);
     return data;
   },
 
   async create(medicamentoData) {
-    const { data } = await api.post('/api/Medicamento', medicamentoData);
+    const { data } = await api.post('/Medicamento', medicamentoData);
     return data;
   },
 
   async updateStock(id, cantidad) {
-    // Step 13: PUT /api/Medicamento/{id}/stock
-    const { data } = await api.put(`/api/Medicamento/${id}/stock`, { cantidad });
+    // Step 13: PUT /Medicamento/{id}/stock
+    const { data } = await api.put(`/Medicamento/${id}/stock`, { cantidad });
     return data;
   },
 
   async getVentas(params = {}) {
-    // GET /api/Venta (Pharmacy sales)
-    const { data } = await api.get('/api/Venta', { params });
+    // GET /Venta (Pharmacy sales)
+    const { data } = await api.get('/Venta', { params });
     return data;
   },
 
   async registrarVenta(ventaData) {
-    // Step 13: POST /api/Venta (This should trigger stock decrement in backend)
-    const { data } = await api.post('/api/Venta', ventaData);
+    const { data } = await api.post('/Venta', ventaData);
+    return data;
+  },
+
+  async getInventario() {
+    const { data } = await api.get('/Medicamento');
     return data;
   }
 };

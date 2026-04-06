@@ -19,22 +19,22 @@ import {
 
 const schema = z.object({
   // Persona Fields
-  nombre: z.string().min(2, 'Nombre demasiado corto'),
-  apellido: z.string().min(2, 'Apellido demasiado corto'),
-  ci: z.string().min(5, 'CI inválido'),
+  nombre: z.string().min(2).max(100, 'Máximo 100 caracteres'),
+  apellido: z.string().min(2).max(100, 'Máximo 100 caracteres'),
+  ci: z.string().min(5).max(13, 'CI demasiado largo'),
   fechaNac: z.string().min(1, 'Fecha de nacimiento requerida'),
-  lugarNacimiento: z.string().min(2, 'Lugar de nacimiento requerido'),
-  genero: z.string().min(1, 'Género requerido'),
-  direccion: z.string().min(5, 'Dirección requerida'),
-  telefono: z.string().min(7, 'Teléfono inválido'),
-  email: z.string().email('Email inválido').optional().or(z.literal('')),
+  lugarNacimiento: z.string().min(2).max(100, 'Máximo 100 caracteres'),
+  genero: z.string().max(20).optional(),
+  direccion: z.string().min(5).max(100, 'Máximo 100 caracteres'),
+  telefono: z.string().min(7).max(12, 'Máximo 12 caracteres'),
+  email: z.string().max(100).email('Email inválido').optional().or(z.literal('')),
   
   // Paciente Fields
-  tipoSangre: z.string().min(1, 'Tipo de sangre requerido'),
-  alergias: z.string().optional(),
-  antececedentes: z.string().optional(),
-  contactoEmergenciaNombre: z.string().min(2, 'Nombre de contacto requerido'),
-  contactoEmergenciaTelefono: z.string().min(7, 'Teléfono de contacto requerido'),
+  tipoSangre: z.string().max(5).min(1, 'Tipo de sangre requerido'),
+  alergias: z.string().max(500).optional(),
+  antecedentes: z.string().max(1000).optional(),
+  contactoEmergenciaNombre: z.string().max(100).min(2, 'Nombre de contacto requerido'),
+  contactoEmergenciaTelefono: z.string().max(20).min(7, 'Teléfono de contacto requerido'),
 });
 
 const RegistroPaciente = () => {
@@ -65,7 +65,7 @@ const RegistroPaciente = () => {
         },
         tipoSangre: data.tipoSangre,
         alergias: data.alergias,
-        antececedentes: data.antececedentes,
+        antecedentes: data.antecedentes,
         contactoEmergenciaNombre: data.contactoEmergenciaNombre,
         contactoEmergenciaTelefono: data.contactoEmergenciaTelefono
       };
@@ -160,7 +160,7 @@ const RegistroPaciente = () => {
               <div className="md:col-span-2">
                 <label className="text-xs font-black text-neutral-500 uppercase tracking-widest block mb-2 px-1">Antecedentes Médicos / Familiares</label>
                 <textarea 
-                   {...register('antececedentes')}
+                   {...register('antecedentes')}
                    className="w-full min-h-[100px] p-5 rounded-2xl bg-neutral-50 border border-neutral-200 outline-none focus:ring-4 focus:ring-primary-100 text-sm font-medium"
                    placeholder="Diabetes, Hipertensión, Cirugías previas..."
                 />

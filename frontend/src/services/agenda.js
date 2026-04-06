@@ -2,31 +2,31 @@ import api from './api';
 
 export const agendaService = {
   async getAll(params = {}) {
-    // GET /api/Consulta with filters (fecha, estado, pacienteId, limit, sort)
-    const { data } = await api.get('/api/Consulta', { params });
+    // GET /Consulta with filters (fecha, estado, pacienteId, limit, sort)
+    const { data } = await api.get('/Consulta', { params });
     return data;
   },
 
   async getById(id) {
-    const { data } = await api.get(`/api/Consulta/${id}`);
+    const { data } = await api.get(`/Consulta/${id}`);
     return data;
   },
 
   async getByMedico(medicoId, params = {}) {
-    // Step 3.1: GET /api/Consulta/medico/{medicoId}
-    const { data } = await api.get(`/api/Consulta/medico/${medicoId}`, { params });
+    // Step 3.1: GET /Consulta/medico/{medicoId}
+    const { data } = await api.get(`/Consulta/medico/${medicoId}`, { params });
     return data;
   },
 
   async create(appointmentData) {
-    // Step 10: POST /api/Consulta
-    const { data } = await api.post('/api/Consulta', appointmentData);
+    // Step 10: POST /Consulta
+    const { data } = await api.post('/Consulta', appointmentData);
     return data;
   },
 
   async update(id, appointmentData) {
-    // Step 10: PUT /api/Consulta/{id} - Change time, doctor, or status
-    const { data } = await api.put(`/api/Consulta/${id}`, appointmentData);
+    // Step 10: PUT /Consulta/{id} - Change time, doctor, or status
+    const { data } = await api.put(`/Consulta/${id}`, appointmentData);
     return data;
   },
 
@@ -37,19 +37,19 @@ export const agendaService = {
 
   async getWhatsAppAlerts() {
     // Step 6.4: Retrieving pending mockup alerts
-    const { data } = await api.get('/api/Notification/pendientes');
+    const { data } = await api.get('/Notification/pendientes');
     return data;
   },
 
   async markAlertAsAtended(id) {
-    // PUT /api/Notification/{id}/atendida
-    const { data } = await api.put(`/api/Notification/${id}/atendida`);
+    // PUT /Notification/{id}/atendida
+    const { data } = await api.put(`/Notification/${id}/atendida`);
     return data;
   },
 
   async simulateWhatsAppAlert(telefono, mensaje) {
-    // Step 6.4: POST /api/Notification/whatsapp
-    const { data } = await api.post('/api/Notification/whatsapp', { telefono, mensaje });
+    // Step 6.4: POST /Notification/whatsapp
+    const { data } = await api.post('/Notification/whatsapp', { telefono, mensaje });
     return data;
   }
 };

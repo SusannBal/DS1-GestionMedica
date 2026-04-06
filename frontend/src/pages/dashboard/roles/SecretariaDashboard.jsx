@@ -37,7 +37,7 @@ const SecretariaDashboard = () => {
         setData({
           citasHoyCount: citasHoy.length,
           pacientesNuevosCount: (pacientesNuevos || []).length,
-          cobrosPendientesSum: facturasPendientes.reduce((acc, f) => acc + (f.total || 0), 0),
+          cobrosPendientesSum: (facturasPendientes || []).reduce((acc, f) => acc + (f.montoTotal || 0), 0),
           citasRecientes: citasHoy.slice(0, 5)
         });
       } catch (err) {

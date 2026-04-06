@@ -12,10 +12,13 @@ import {
   UserIcon,
   CheckCircleIcon,
   XCircleIcon,
-  ChatBubbleLeftRightIcon
+  ChatBubbleLeftRightIcon,
+  HeartIcon,
+  CreditCardIcon
 } from '@heroicons/react/24/outline';
 import { useNavigate } from 'react-router-dom';
 import PanelWhatsApp from './PanelWhatsApp';
+import AgendaNuevaCita from './AgendaNuevaCita';
 
 const AgendaCitas = () => {
   const navigate = useNavigate();
@@ -25,6 +28,7 @@ const AgendaCitas = () => {
   const [citas, setCitas] = useState([]);
   const [loading, setLoading] = useState(false);
   const [showWhatsApp, setShowWhatsApp] = useState(false);
+  const [showNuevaCita, setShowNuevaCita] = useState(false);
 
   const fetchCitas = async () => {
     setLoading(true);
@@ -94,7 +98,9 @@ const AgendaCitas = () => {
               Panel WhatsApp
             </Button>
           )}
-          <Button variant="primary" icon={PlusIcon}>Nueva Cita</Button>
+          <Button variant="primary" icon={PlusIcon} onClick={() => setShowNuevaCita(true)}>
+            Nueva Cita
+          </Button>
         </div>
       </div>
 
@@ -155,6 +161,15 @@ const AgendaCitas = () => {
                     <Button 
                       variant="ghost" 
                       size="sm" 
+                      className="text-amber-600 hover:bg-amber-50" 
+                      icon={HeartIcon}
+                      onClick={() => navigate(`/triaje/nuevo?pacienteId=${cita.pacienteId}&consultaId=${cita.id}&nombre=${cita.paciente?.persona?.nombre}+${cita.paciente?.persona?.apellido}`)}
+                    >
+                      Triaje
+                    </Button>
+                    <Button 
+                      variant="ghost" 
+                      size="sm" 
                       className="text-success hover:bg-success/10" 
                       icon={CheckCircleIcon}
                       onClick={() => handleUpdateStatus(cita.id, 'En atención')}
@@ -172,9 +187,14 @@ const AgendaCitas = () => {
                     </Button>
                   </>
                 )}
-                {cita.estado === 'En atención' && rol === ROLES.MEDICO && (
-                  <Button variant="primary" size="sm" onClick={() => navigate(`/consulta/nueva?id=${cita.id}`)}>
+                {cita.estado === 'En atención' && (rol === ROLES.MEDICO || rol === ROLES.DIRECTOR) && (
+                  <Button variant="primary" size="sm" onClick={() => navigate(`/consulta/nueva?id=${cita.id}&pacienteId=${cita.pacienteId}`)}>
                     Iniciar Consulta
+                  </Button>
+                )}
+                {cita.estado === 'Atendido' && (rol === ROLES.RECEPCIONISTA || rol === ROLES.DIRECTOR) && (
+                  <Button variant="success" size="sm" icon={CreditCardIcon} onClick={() => navigate(`/facturacion/nueva?consultaId=${cita.id}`)}>
+                    Cobrar
                   </Button>
                 )}
               </div>
@@ -190,6 +210,16 @@ const AgendaCitas = () => {
 
       {showWhatsApp && (
         <PanelWhatsApp onClose={() => setShowWhatsApp(false)} />
+      )}
+
+      {showNuevaCita && (
+        <AgendaNuevaCita 
+          onClose={() => setShowNuevaCita(false)} 
+          onSuccess={() => {
+            setShowNuevaCita(false);
+            fetchCitas();
+          }} 
+        />
       )}
     </div>
   );

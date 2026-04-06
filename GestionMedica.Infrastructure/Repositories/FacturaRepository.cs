@@ -18,12 +18,24 @@ namespace GestionMedica.Infrastructure.Repositories
 
         public async Task<List<Factura>> ObtenerTodosAsync()
         {
-            return await _context.Facturas.ToListAsync();
+            return await _context.Facturas
+                .Include(f => f.Consulta)
+                    .ThenInclude(c => c.Paciente)
+                        .ThenInclude(p => p.Persona)
+                .Include(f => f.Usuario)
+                    .ThenInclude(u => u.Persona)
+                .ToListAsync();
         }
 
         public async Task<Factura?> ObtenerPorIdAsync(int id)
         {
-            return await _context.Facturas.FindAsync(id);
+            return await _context.Facturas
+                .Include(f => f.Consulta)
+                    .ThenInclude(c => c.Paciente)
+                        .ThenInclude(p => p.Persona)
+                .Include(f => f.Usuario)
+                    .ThenInclude(u => u.Persona)
+                .FirstOrDefaultAsync(f => f.Id == id);
         }
 
         public async Task CrearAsync(Factura entity)

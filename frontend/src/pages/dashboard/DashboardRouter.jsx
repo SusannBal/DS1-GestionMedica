@@ -8,6 +8,7 @@ const MedicoDashboard        = lazy(() => import('./roles/MedicoDashboard'));
 const EnfermeraDashboard     = lazy(() => import('./roles/EnfermeraDashboard'));
 const SecretariaDashboard    = lazy(() => import('./roles/SecretariaDashboard'));
 const RecepcionistaDashboard = lazy(() => import('./roles/RecepcionistaDashboard'));
+const FarmaceuticoDashboard   = lazy(() => import('./roles/FarmaceuticoDashboard'));
 
 const DashboardRouter = () => {
   const { rol, nombre, ROLES } = useAuth();
@@ -20,6 +21,7 @@ const DashboardRouter = () => {
       case ROLES.ENFERMERA:     return <EnfermeraDashboard />;
       case ROLES.SECRETARIA:    return <SecretariaDashboard />;
       case ROLES.RECEPCIONISTA: return <RecepcionistaDashboard />;
+      case ROLES.FARMACEUTICO:  return <FarmaceuticoDashboard />;
       default: return <div className="p-8 bg-amber-50 text-amber-700 rounded-2xl">Rol no reconocido para el dashboard.</div>;
     }
   };

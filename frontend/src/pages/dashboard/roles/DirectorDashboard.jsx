@@ -63,13 +63,7 @@ const DirectorDashboard = () => {
         const hoy = new Date().toISOString().split('T')[0];
         const yearActual = new Date().getFullYear();
         
-        const [
-          resumenFacturasHoy, 
-          consultasHoy, 
-          resumenMensual, 
-          inventario, 
-          facturasRecientes
-        ] = await Promise.all([
+        const results = await Promise.allSettled([
           facturacionService.getAll({ fecha: hoy, estado: 'Pagada' }),
           agendaService.getAll({ fecha: hoy }),
           facturacionService.getResumenMensual(yearActual),
@@ -77,19 +71,32 @@ const DirectorDashboard = () => {
           facturacionService.getAll({ limit: 5, sort: '-fecha' })
         ]);
 
+        const resumenFacturasHoy = results[0].status === 'fulfilled' ? results[0].value : [];
+        const consultasHoy = results[1].status === 'fulfilled' ? results[1].value : [];
+        const resumenMensual = results[2].status === 'fulfilled' ? results[2].value : [];
+        const inventario = results[3].status === 'fulfilled' ? results[3].value : [];
+        const facturasRecientes = results[4].status === 'fulfilled' ? results[4].value : [];
+
+        if (results.some(r => r.status === 'rejected')) {
+          console.warn("Algunos servicios del dashboard fallaron:", results.filter(r => r.status === 'rejected'));
+        }
+
         // Process monthly chart
         const meses = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
         const mensualValues = new Array(12).fill(0);
         resumenMensual.forEach(r => {
-          mensualValues[r.mes - 1] = r.totalIngresos;
+          if (r.mes >= 1 && r.mes <= 12) {
+            mensualValues[r.mes - 1] = r.totalIngresos;
+          }
         });
 
         // Process expiring medicines (< 3 months)
         const tresMeses = new Date();
         tresMeses.setMonth(tresMeses.getMonth() + 3);
-        const vencimientos = inventario.filter(m => {
-            if (!m.fechaVencimiento) return false;
-            return new Date(m.fechaVencimiento) < tresMeses;
+        const vencimientos = (inventario || []).filter(m => {
+            const fechaV = m.fechaVencimiento || m.lotes?.[0]?.fechaVencimiento;
+            if (!fechaV) return false;
+            return new Date(fechaV) < tresMeses;
         });
 
         // Mock specialties aggregation (Since backend doesn't provide it yet)
@@ -99,11 +106,14 @@ const DirectorDashboard = () => {
         };
 
         setData({
-          ingresosHoy: resumenFacturasHoy.reduce((acc, f) => acc + (f.montoTotal || 0), 0),
-          pacientesHoy: consultasHoy.filter(c => c.estado === 'Atendido').length,
-          citasHoy: consultasHoy.length,
-          stockCritico: inventario.filter(m => m.stock <= (m.stockMinimo || 5)).length,
-          recientes: facturasRecientes,
+          ingresosHoy: (resumenFacturasHoy || []).reduce((acc, f) => acc + (f.montoTotal || 0), 0),
+          pacientesHoy: (consultasHoy || []).filter(c => c.estado === 'Atendido').length,
+          citasHoy: (consultasHoy || []).length,
+          stockCritico: (inventario || []).filter(m => {
+            const stockVal = m.stockActual !== undefined ? m.stockActual : (m.stock || 0);
+            return stockVal <= (m.stockMinimo || 5);
+          }).length,
+          recientes: (facturasRecientes || []),
           mensualLabels: meses,
           mensualValues: mensualValues,
           especialidades: mockEspecialidades,
@@ -118,7 +128,8 @@ const DirectorDashboard = () => {
     };
 
     fetchDashboardData();
-  }, [showToast]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const cards = [
     { label: 'Ingresos Hoy', value: `$${data.ingresosHoy.toLocaleString()}`, icon: CurrencyDollarIcon, color: 'bg-emerald-500' },

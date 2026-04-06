@@ -6,6 +6,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { consultaService } from '@/services/consulta';
 import { triajeService } from '@/services/triaje';
 import { especialidadService } from '@/services/especialidad';
+import { personalMedicoService } from '@/services/personalMedico';
 import { useToast } from '@/contexts/ToastContext';
 import { useAuth } from '@/hooks/useAuth';
 import Button from '@/components/ui/Button';
@@ -18,7 +19,8 @@ import {
   ShieldCheckIcon,
   ExclamationTriangleIcon,
   PrinterIcon,
-  CheckCircleIcon
+  CheckCircleIcon,
+  UsersIcon
 } from '@heroicons/react/24/outline';
 
 const schema = z.object({
@@ -41,6 +43,8 @@ const ConsultaMedica = () => {
   const [loading, setLoading] = useState(true);
   const [files, setFiles] = useState([]);
   const [especialidades, setEspecialidades] = useState([]);
+  const [medicos, setMedicos] = useState([]);
+  const [proximoDoctorId, setProximoDoctorId] = useState('');
   
   // Modals state
   const [showRecipeModal, setShowRecipeModal] = useState(false);
@@ -60,15 +64,17 @@ const ConsultaMedica = () => {
     const fetchData = async () => {
       setLoading(true);
       try {
-        const [triajeData, espData, existingConsulta] = await Promise.all([
+        const [triajeData, espData, medicosData, existingConsulta] = await Promise.all([
           triajeService.getByPaciente(pacienteId),
           especialidadService.getAll(),
+          personalMedicoService.getAll(),
           consultaId ? consultaService.getById(consultaId) : Promise.resolve(null)
         ]);
 
         // Use last triaje (normally there's only one per day)
         if (triajeData?.length > 0) setTriaje(triajeData[triajeData.length - 1]);
         setEspecialidades(espData);
+        setMedicos(medicosData);
 
         if (existingConsulta) {
            if (existingConsulta.estado === 'Atendido') {
@@ -89,7 +95,11 @@ const ConsultaMedica = () => {
         setLoading(false);
       }
     };
-    if (pacienteId) fetchData();
+    if (pacienteId) {
+        fetchData();
+    } else {
+        setLoading(false);
+    }
   }, [pacienteId, consultaId, reset]);
 
   const onSubmit = async (data) => {
@@ -115,13 +125,28 @@ const ConsultaMedica = () => {
         await consultaService.create(payload);
       }
       
+      // Handle Derivation if specified
+      if (data.especialidadDerivacion && proximoDoctorId) {
+        const referralPayload = {
+          pacienteId,
+          personalMedicoId: parseInt(proximoDoctorId),
+          usuarioId: user.id,
+          fechaHora: new Date(new Date().getTime() + 24 * 60 * 60 * 1000).toISOString(), // Tomorrow default
+          estado: 'Pendiente',
+          precio: 50.0, // Default price for referral
+          subjetivo: `DERIVACIÓN DE ${user.nombre}: ${data.motivoDerivacion}`,
+        };
+        await consultaService.create(referralPayload);
+        showToast('info', 'Se ha programado una nueva cita de interconsulta.');
+      }
+
       setIsSaved(true);
       showToast('success', 'Consulta médica guardada. Registro bloqueado.');
 
       if (files.length > 0) {
         const formData = new FormData();
         files.forEach(f => formData.append('imagenes', f));
-        await consultaService.uploadImages(consultaId || 1, formData); // Using 1 if newly created
+        await consultaService.uploadImages(consultaId || 1, formData);
       }
     } catch (err) {
       showToast('error', 'Error: ' + (err.response?.data || err.message));
@@ -157,7 +182,24 @@ const ConsultaMedica = () => {
   if (loading) return (
     <div className="flex flex-col items-center justify-center h-[60vh] space-y-4">
         <div className="w-12 h-12 border-4 border-primary-200 border-t-primary-800 rounded-full animate-spin"></div>
-        <p className="text-neutral-500 font-bold animate-pulse">Sincronizando Expediente Clínico...</p>
+        <p className="text-neutral-50 font-bold animate-pulse tracking-widest text-primary-900">SINCRONIZANDO EXPEDIENTE...</p>
+    </div>
+  );
+
+  if (!pacienteId) return (
+    <div className="flex flex-col items-center justify-center h-[60vh] text-center space-y-8 animate-fade-in">
+        <div className="p-8 bg-primary-50 rounded-[3rem]">
+            <BeakerIcon className="w-20 h-20 text-primary-800 opacity-20" />
+        </div>
+        <div>
+            <h2 className="text-3xl font-black text-neutral-800 tracking-tight">Atención Médica Digital</h2>
+            <p className="text-neutral-500 font-medium max-w-md mx-auto mt-2">
+                Para iniciar una nueva consulta o ver un historial, debe seleccionar un paciente desde el buscador.
+            </p>
+        </div>
+        <Button variant="primary" icon={UsersIcon} onClick={() => navigate('/pacientes')} className="px-10 shadow-primary-xl">
+            Ir al Buscador de Pacientes
+        </Button>
     </div>
   );
 
@@ -346,12 +388,30 @@ const ConsultaMedica = () => {
                   {especialidades.map(e => <option key={e.id} value={e.nombre}>{e.nombre}</option>)}
                 </select>
              </div>
-             <Input 
-                label="Motivo Clínico de Derivación" 
-                {...register('motivoDerivacion')} 
-                disabled={isSaved} 
-                placeholder="Ej: Evaluación quirúrgica por ..." 
-             />
+             <div className="space-y-4">
+                <label className="text-[10px] font-black text-neutral-400 uppercase tracking-widest px-1">Doctor de Interconsulta</label>
+                <select 
+                   value={proximoDoctorId}
+                   onChange={(e) => setProximoDoctorId(e.target.value)}
+                   disabled={isSaved} 
+                   className="w-full h-14 px-6 bg-neutral-50 rounded-2xl border-none ring-1 ring-neutral-200 focus:ring-2 focus:ring-primary-800 outline-none transition-all text-sm font-bold"
+                >
+                  <option value="">Cualquier Doctor...</option>
+                  {medicos.filter(m => m.id !== user.medicoId).map(m => (
+                    <option key={m.id} value={m.id}>
+                      Dr. {m.persona?.nombre} {m.persona?.apellido}
+                    </option>
+                  ))}
+                </select>
+             </div>
+             <div className="md:col-span-2">
+                <Input 
+                    label="Motivo Clínico de Derivación" 
+                    {...register('motivoDerivacion')} 
+                    disabled={isSaved} 
+                    placeholder="Ej: Evaluación quirúrgica por ..." 
+                />
+             </div>
           </div>
         </div>
 

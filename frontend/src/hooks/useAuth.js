@@ -8,6 +8,7 @@ export const ROLES = {
   ENFERMERA:     'Enfermera',
   SECRETARIA:    'Secretaria',
   RECEPCIONISTA: 'Recepcionista',
+  FARMACEUTICO:  'Farmaceutico',
 };
 
 // Modules accessible per role
@@ -18,6 +19,7 @@ export const ROL_MODULES = {
   [ROLES.ENFERMERA]:     ['dashboard','triaje'],
   [ROLES.SECRETARIA]:    ['dashboard','pacientes','agenda','facturacion','reportes'],
   [ROLES.RECEPCIONISTA]: ['dashboard','pacientes','agenda'],
+  [ROLES.FARMACEUTICO]:  ['dashboard','farmacia'],
 };
 
 export function useAuth() {

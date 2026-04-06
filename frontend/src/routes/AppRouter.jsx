@@ -8,6 +8,7 @@ import MainLayout from '@/components/layout/MainLayout';
 // Guards
 import PrivateRoute from './PrivateRoute';
 import RolRoute from './RolRoute';
+import { ROLES } from '@/hooks/useAuth';
 
 // Pages - Essential ones first
 import LoginPage from '@/pages/auth/LoginPage';
@@ -20,12 +21,13 @@ import AgendaCitas from '@/pages/agenda/AgendaCitas';
 import RegistroTriaje from '@/pages/triaje/RegistroTriaje';
 import ConsultaMedica from '@/pages/consulta/ConsultaMedica';
 import FarmaciaInventario from '@/pages/farmacia/FarmaciaInventario';
+import FarmaciaVentas from '@/pages/farmacia/FarmaciaVentas';
 import FacturacionNueva from '@/pages/facturacion/FacturacionNueva';
 
 // Config Pages
 import GestionUsuarios from '@/pages/config/GestionUsuarios';
 import GestionEspecialidades from '@/pages/config/GestionEspecialidades';
-import GestionMedico from '@/pages/config/GestionMedico';
+import GestionStaff from '@/pages/config/GestionStaff';
 import ReportesFinancieros from '@/pages/dashboard/ReportesFinancieros';
 
 const AppRouter = () => {
@@ -56,22 +58,25 @@ const AppRouter = () => {
           {/* Consulta Module (Doctor) */}
           <Route path="/consulta/nueva" element={<ConsultaMedica />} />
 
-          {/* Farmacia Module */}
-          <Route path="/farmacia" element={<FarmaciaInventario />} />
+          {/* Farmacia Module (Pharmacist / Director) */}
+          <Route element={<RolRoute allowedRoles={[ROLES.DIRECTOR, ROLES.FARMACEUTICO]} />}>
+            <Route path="/farmacia" element={<FarmaciaVentas />} />
+            <Route path="/farmacia/inventario" element={<FarmaciaInventario />} />
+          </Route>
 
           {/* Facturacion Module */}
           <Route path="/facturacion/nueva" element={<FacturacionNueva />} />
 
           {/* Reportes Module (Conditional) */}
-          <Route element={<RolRoute roles={['Director', 'Encargado']} module="reportes" />}>
+          <Route element={<RolRoute allowedRoles={[ROLES.DIRECTOR, ROLES.ENCARGADO]} module="reportes" />}>
             <Route path="/reportes/financieros" element={<ReportesFinancieros />} />
           </Route>
 
           {/* Config Module (Admin Only) */}
-          <Route element={<RolRoute roles={['Director', 'Encargado']} />}>
+          <Route element={<RolRoute allowedRoles={[ROLES.DIRECTOR, ROLES.ENCARGADO]} />}>
             <Route path="/config/usuarios" element={<GestionUsuarios />} />
             <Route path="/config/especialidades" element={<GestionEspecialidades />} />
-            <Route path="/config/medicos" element={<GestionMedico />} />
+            <Route path="/config/medicos" element={<GestionStaff />} />
           </Route>
 
           {/* Default Redirect */}

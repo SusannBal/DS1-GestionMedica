@@ -1,6 +1,7 @@
 using System;
 using System.Threading.Tasks;
 using GestionMedica.Aplication.Services;
+using GestionMedica.Aplication.DTOs;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GestionMedica.Api.Controllers
@@ -29,6 +30,20 @@ namespace GestionMedica.Api.Controllers
             var result = await _service.ObtenerPorId(id);
             if (result == null) return NotFound();
             return Ok(result);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Crear(VentaFarmaciaDTO dto)
+        {
+            try
+            {
+                await _service.Crear(dto);
+                return Ok();
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
         }
     }
 }

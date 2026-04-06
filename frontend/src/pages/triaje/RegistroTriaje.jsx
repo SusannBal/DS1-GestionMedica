@@ -5,6 +5,7 @@ import * as z from 'zod';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import { triajeService } from '@/services/triaje';
 import { useToast } from '@/contexts/ToastContext';
+import { useAuth } from '@/hooks/useAuth';
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
 import { 
@@ -30,6 +31,7 @@ const schema = z.object({
 });
 
 const RegistroTriaje = () => {
+  const { user } = useAuth();
   const [searchParams] = useSearchParams();
   const location = useLocation();
   const navigate = useNavigate();
@@ -49,21 +51,27 @@ const RegistroTriaje = () => {
 
   const onSubmit = async (data) => {
     try {
+      const peso = parseFloat(data.peso);
+      const talla = parseFloat(data.talla);
+      const imc = peso / ((talla / 100) * (talla / 100));
+
       const payload = {
-        ...data,
-        pacienteId: Number(data.pacienteId),
-        consultaId: Number(data.consultaId) || null,
-        peso: parseFloat(data.peso),
-        talla: parseFloat(data.talla),
-        pulso: parseInt(data.pulso),
-        saturacion: parseInt(data.saturacion),
-        temperatura: data.temperatura ? parseFloat(data.temperatura) : undefined,
-        frecuenciaRespiratoria: data.frecuenciaRespiratoria ? parseInt(data.frecuenciaRespiratoria) : undefined,
+        consultaId: Number(data.consultaId) || 0,
+        personalMedicoId: user?.medicoId || 1, // Fallback to 1 if not a doctor/nurse user
+        presion: data.presionArterial,
+        peso: peso,
+        talla: talla,
+        imc: parseFloat(imc.toFixed(2)),
+        saturacion: data.saturacion,
+        frecuenciaCardiaca: parseInt(data.pulso),
+        temperatura: data.temperatura ? parseFloat(data.temperatura) : 36.5,
+        observaciones: data.observaciones || "Ingresa a triaje normal",
+        fechaHora: new Date().toISOString()
       };
 
       await triajeService.create(payload);
       showToast('success', 'Signos vitales registrados. El médico ya visualiza estos datos.');
-      navigate('/dashboard');
+      navigate('/agenda');
     } catch (err) {
       showToast('error', 'Error al registrar: ' + (err.response?.data || err.message));
     }

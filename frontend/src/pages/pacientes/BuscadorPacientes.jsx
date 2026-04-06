@@ -16,16 +16,15 @@ import {
 const BuscadorPacientes = () => {
   const navigate = useNavigate();
   const { showToast } = useToast();
-  const [searchTerm, setSearchTerm] = useState('');
-  const [ciSearch, setCiSearch] = useState('');
-  const [birthSearch, setBirthSearch] = useState('');
+  const [searchCi, setSearchCi] = useState('');
   const [pacientes, setPacientes] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  const fetchPacientes = async (params = {}) => {
+  const fetchPacientes = async (ci = '') => {
     setLoading(true);
     try {
-      const data = await pacienteService.getAll(params);
+      // Si el CI está vacío, trae todos (o limpia, según prefieras, pero 'getAll' sin params trae todos)
+      const data = await pacienteService.getAll(ci ? { ci } : {});
       setPacientes(data);
     } catch (err) {
       showToast('error', 'Error al buscar pacientes');
@@ -40,52 +39,79 @@ const BuscadorPacientes = () => {
 
   const handleSearch = (e) => {
     e.preventDefault();
-    fetchPacientes({ 
-      nombre: searchTerm, 
-      ci: ciSearch,
-      fechaNacimiento: birthSearch
-    });
+    fetchPacientes(searchCi);
   };
 
   return (
-    <div className="space-y-8">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-black text-neutral-800 flex items-center gap-3">
-          <UsersIcon className="w-8 h-8 text-primary-800" />
-          Buscador de Pacientes
-        </h1>
-        <Button variant="primary" icon={UsersIcon} onClick={() => navigate('/pacientes/nuevo')}>
+    <div className="space-y-8 animate-in fade-in duration-700">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-4xl font-black text-neutral-800 flex items-center gap-4 tracking-tight">
+            <div className="p-3 bg-primary-100 rounded-2xl">
+              <UsersIcon className="w-10 h-10 text-primary-800" />
+            </div>
+            Buscador de Pacientes
+          </h1>
+          <p className="text-neutral-500 font-medium mt-2 ml-16">
+            Gestión centralizada de expedientes mediante identidad única.
+          </p>
+        </div>
+        <Button 
+          variant="primary" 
+          icon={UsersIcon} 
+          onClick={() => navigate('/pacientes/nuevo')}
+          className="h-14 px-8 text-lg shadow-primary-xl"
+        >
           Nuevo Paciente
         </Button>
       </div>
 
-      <form onSubmit={handleSearch} className="bg-white p-8 rounded-2xl shadow-card border border-neutral-100">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-end">
-          <Input 
-            label="Buscar por Nombre" 
-            value={searchTerm} 
-            onChange={(e) => setSearchTerm(e.target.value)} 
-            placeholder="Ej: Juan Pérez"
-          />
-          <Input 
-            label="Búsqueda por CI" 
-            value={ciSearch} 
-            onChange={(e) => setCiSearch(e.target.value)} 
-            placeholder="1234567"
-          />
-          <Input 
-            label="Fecha de Nacimiento" 
-            type="date"
-            value={birthSearch} 
-            onChange={(e) => setBirthSearch(e.target.value)} 
-          />
+      <div className="bg-white p-10 rounded-[2.5rem] shadow-premium border border-neutral-100 relative overflow-hidden">
+        <div className="absolute top-0 right-0 p-8 opacity-5">
+           <MagnifyingGlassIcon className="w-40 h-40" />
         </div>
-        <div className="flex justify-end mt-6">
-          <Button type="submit" variant="primary" icon={MagnifyingGlassIcon} loading={loading}>
-            Buscar Pacientes
-          </Button>
-        </div>
-      </form>
+        
+        <form onSubmit={handleSearch} className="relative z-10">
+          <div className="max-w-2xl mx-auto space-y-6">
+            <div className="text-center space-y-2">
+              <label className="text-sm font-bold text-neutral-400 uppercase tracking-widest">
+                Identificación del Paciente
+              </label>
+              <h3 className="text-2xl font-bold text-neutral-700">Ingrese el CI para localizar el historial</h3>
+            </div>
+
+            <div className="flex flex-col md:flex-row gap-4">
+              <div className="flex-1">
+                <Input 
+                  value={searchCi} 
+                  onChange={(e) => setSearchCi(e.target.value)} 
+                  placeholder="Ej: 1234567"
+                  className="h-16 text-2xl font-bold text-center !rounded-[1.5rem] border-2 focus:border-primary-500 transition-all"
+                />
+              </div>
+              <Button 
+                type="submit" 
+                variant="primary" 
+                loading={loading}
+                className="h-16 px-12 text-xl !rounded-[1.5rem] shadow-primary-lg shrink-0"
+              >
+                Buscar
+              </Button>
+            </div>
+            
+            {loading && (
+              <p className="text-center text-primary-600 font-bold animate-pulse">
+                Sincronizando con el servidor para: {searchCi || 'Todos'}...
+              </p>
+            )}
+            {!loading && searchCi && pacientes.length > 0 && (
+              <p className="text-center text-emerald-600 font-bold">
+                Se encontraron {pacientes.length} coincidencias para "{searchCi}".
+              </p>
+            )}
+          </div>
+        </form>
+      </div>
 
       <div className="bg-white rounded-2xl shadow-card border border-neutral-100 overflow-hidden">
         <div className="overflow-x-auto">

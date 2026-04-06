@@ -6,7 +6,6 @@ public class PacienteDTO
 {
     public int? Id { get; set; }
 
-    [Required]
     public int PersonaId { get; set; }
 
     [Required]

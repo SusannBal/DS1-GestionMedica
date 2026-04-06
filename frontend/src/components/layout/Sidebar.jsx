@@ -15,7 +15,8 @@ import {
   CreditCardIcon,
   AcademicCapIcon,
   BuildingOfficeIcon,
-  ShieldCheckIcon
+  ShieldCheckIcon,
+  ArchiveBoxIcon
 } from '@heroicons/react/24/outline';
 
 const Sidebar = () => {
@@ -27,8 +28,9 @@ const Sidebar = () => {
     { name: 'Pacientes', path: '/pacientes', icon: UsersIcon, module: 'pacientes' },
     { name: 'Agenda', path: '/agenda', icon: CalendarDaysIcon, module: 'agenda' },
     { name: 'Triaje', path: '/triaje', icon: HeartIcon, module: 'triaje' },
-    { name: 'Consulta', path: '/consulta', icon: BeakerIcon, module: 'consulta' },
-    { name: 'Farmacia', path: '/farmacia', icon: BriefcaseIcon, module: 'farmacia' },
+    { name: 'Consulta', path: '/consulta/nueva', icon: BeakerIcon, module: 'consulta' },
+    { name: 'Farmacia (Ventas)', path: '/farmacia', icon: BriefcaseIcon, module: 'farmacia' },
+    { name: 'Inventario Farmacia', path: '/farmacia/inventario', icon: ArchiveBoxIcon, module: 'farmacia' },
     { name: 'Facturación', path: '/facturacion/nueva', icon: CreditCardIcon, module: 'facturacion' },
     { name: 'Reportes', path: '/reportes/financieros', icon: ChartBarIcon, module: 'reportes' },
     { name: 'Gestión Usuarios', path: '/config/usuarios', icon: ShieldCheckIcon, module: 'config' },

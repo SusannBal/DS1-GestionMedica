@@ -208,6 +208,52 @@ const HistorialClinico = () => {
                   ))}
                </div>
             )}
+
+            {activeTab === 'Recetas' && (
+               <div className="space-y-8">
+                  {consultas.filter(c => c.recetas?.length > 0).length === 0 ? (
+                    <div className="py-20 text-center text-neutral-400">
+                      <BeakerIcon className="w-16 h-16 mx-auto mb-4 opacity-20" />
+                      <p>No se han emitido recetas médicas para este paciente.</p>
+                    </div>
+                  ) : consultas.filter(c => c.recetas?.length > 0).map(c => (
+                    <div key={c.id} className="space-y-4">
+                       <div className="flex items-center gap-3 mb-4">
+                          <span className="px-3 py-1 bg-primary-100 text-primary-800 rounded-lg text-[10px] font-black uppercase">Consulta: {new Date(c.fecha).toLocaleDateString()}</span>
+                          <div className="h-px flex-1 bg-neutral-100" />
+                       </div>
+                       {c.recetas.map(r => (
+                         <div key={r.id} className="bg-neutral-50 p-8 rounded-[2rem] border border-neutral-100 shadow-sm relative overflow-hidden group hover:border-primary-200 transition-all">
+                            <div className="absolute top-0 right-0 p-10 opacity-5 -rotate-12 translate-x-1/4 -translate-y-1/4 group-hover:scale-110 transition-transform">
+                               <BeakerIcon className="w-32 h-32" />
+                            </div>
+                            <div className="relative z-10">
+                               <p className="text-xs font-black text-neutral-400 uppercase tracking-widest mb-6 border-b border-neutral-200 pb-4 flex justify-between">
+                                  <span>Receta Digital #{r.id}</span>
+                                  <span>Dr. {c.medicoNombre}</span>
+                                </p>
+                                <div className="space-y-4">
+                                   {r.detallesReceta?.map(d => (
+                                     <div key={d.id} className="flex justify-between items-center text-sm">
+                                        <div>
+                                          <p className="font-black text-neutral-800">{d.medicamento?.nombre}</p>
+                                          <p className="text-[10px] text-neutral-500 font-bold italic">{d.dosis} - {d.duracion}</p>
+                                        </div>
+                                        <span className="text-primary-800 font-black">Cant: {d.cantidadRecetada}</span>
+                                     </div>
+                                   ))}
+                                </div>
+                                <div className="mt-8 pt-6 border-t border-dashed border-neutral-200">
+                                   <p className="text-[10px] font-black text-neutral-400 uppercase tracking-widest mb-2">Indicaciones</p>
+                                   <p className="text-sm font-medium text-neutral-600 leading-relaxed italic">"{r.indicacionesGenerales}"</p>
+                                </div>
+                            </div>
+                         </div>
+                       ))}
+                    </div>
+                  ))}
+               </div>
+            )}
          </div>
       </div>
     </div>

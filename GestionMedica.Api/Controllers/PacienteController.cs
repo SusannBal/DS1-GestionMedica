@@ -19,9 +19,9 @@ namespace GestionMedica.Api.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> ObtenerTodos()
+        public async Task<IActionResult> ObtenerTodos([FromQuery] string? ci = null)
         {
-            var result = await _service.ObtenerTodos();
+            var result = await _service.ObtenerTodos(ci);
             return Ok(result);
         }
 
@@ -53,7 +53,9 @@ namespace GestionMedica.Api.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(ex.Message);
+                var msg = ex.Message;
+                if (ex.InnerException != null) msg += " Inner: " + ex.InnerException.Message;
+                return BadRequest(msg);
             }
         }
 

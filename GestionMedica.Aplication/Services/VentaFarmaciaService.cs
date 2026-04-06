@@ -10,16 +10,31 @@ namespace GestionMedica.Aplication.Services
     public class VentaFarmaciaService
     {
         private readonly IVentaFarmaciaRepository _repo;
+        private readonly IMedicamentoRepository _medRepo;
 
-        public VentaFarmaciaService(IVentaFarmaciaRepository repo)
+        public VentaFarmaciaService(IVentaFarmaciaRepository repo, IMedicamentoRepository medRepo)
         {
             _repo = repo;
+            _medRepo = medRepo;
         }
 
         public async Task<List<VentaFarmacia>> ObtenerTodos() => await _repo.ObtenerTodosAsync();
 
         public async Task<VentaFarmacia?> ObtenerPorId(int id) => await _repo.ObtenerPorIdAsync(id);
-        
-        // Basic map creation depending on DTO (To be extended)
+
+        public async Task Crear(VentaFarmaciaDTO dto)
+        {
+            var entity = new VentaFarmacia
+            {
+                UsuarioId = dto.UsuarioId,
+                MetodoPagoId = dto.MetodoPagoId,
+                RecetaId = dto.RecetaId,
+                PersonalMedicoId = dto.PersonalMedicoId,
+                FechaVenta = dto.FechaVenta,
+                Total = dto.Total,
+                Estado = dto.Estado
+            };
+            await _repo.CrearAsync(entity);
+        }
     }
 }

@@ -5,6 +5,7 @@ import * as z from 'zod';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { facturacionService } from '@/services/facturacion';
 import { metodoPagoService } from '@/services/metodoPago';
+import { agendaService } from '@/services/agenda';
 import { useToast } from '@/contexts/ToastContext';
 import { useAuth } from '@/hooks/useAuth';
 import Button from '@/components/ui/Button';
@@ -19,10 +20,10 @@ import {
 } from '@heroicons/react/24/outline';
 
 const schema = z.object({
-  razonSocial: z.string().min(2, 'Razón Social requerida'),
-  nitCi: z.string().min(5, 'NIT/CI inválido'),
+  razonSocial: z.string().min(2, 'Razón Social requerida').max(100),
+  nitCi: z.string().min(5, 'NIT/CI inválido').max(20),
   metodoPagoId: z.string().min(1, 'Seleccione un método de pago'),
-  nroFactura: z.string().min(1, 'Nro. de Factura requerido'),
+  nroFactura: z.string().min(1, 'Nro. de Factura requerido').max(50),
   notas: z.string().optional(),
 });
 
@@ -49,16 +50,29 @@ const FacturacionNueva = () => {
   });
 
   useEffect(() => {
-    const fetchMetodos = async () => {
+    const fetchInitialData = async () => {
       try {
-        const data = await metodoPagoService.getAll();
-        setMetodosPago(data);
+        const [metodosData, consultaData] = await Promise.all([
+          metodoPagoService.getAll(),
+          consultaId ? agendaService.getById(consultaId) : Promise.resolve(null)
+        ]);
+        
+        setMetodosPago(metodosData);
+        
+        if (consultaData) {
+          setItems([{
+            id: 1, 
+            descripcion: `Consulta Médica - ${consultaData.paciente?.persona?.nombre} ${consultaData.paciente?.persona?.apellido}`,
+            precio: consultaData.precio || 150,
+            cantidad: 1
+          }]);
+        }
       } catch (err) {
-        showToast('error', 'No se pudieron cargar los métodos de pago');
+        showToast('error', 'Error al cargar datos iniciales');
       }
     };
-    fetchMetodos();
-  }, []);
+    fetchInitialData();
+  }, [consultaId]);
 
   const subtotal = items.reduce((acc, item) => acc + (item.precio * item.cantidad), 0);
   const total = subtotal - descuento;

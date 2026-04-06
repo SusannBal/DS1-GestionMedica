@@ -1,6 +1,6 @@
 import * as XLSX from 'xlsx';
 import { jsPDF } from 'jspdf';
-import 'jspdf-autotable';
+import autoTable from 'jspdf-autotable';
 
 export const exportToExcel = (data, fileName) => {
   const worksheet = XLSX.utils.json_to_sheet(data);
@@ -17,7 +17,7 @@ export const exportToPDF = (title, headers, data, fileName) => {
   doc.setTextColor(100);
   doc.text(`Generado el: ${new Date().toLocaleString()}`, 14, 30);
   
-  doc.autoTable({
+  autoTable(doc, {
     startY: 40,
     head: [headers],
     body: data,
