@@ -16,9 +16,16 @@ namespace GestionMedica.Infrastructure.Repositories
             _context = context;
         }
 
-        public async Task<List<Paciente>> ObtenerTodosAsync()
+        public async Task<List<Paciente>> ObtenerTodosAsync(string? ci = null)
         {
-            return await _context.Pacientes.Include(p => p.Persona).ToListAsync();
+            var query = _context.Pacientes.Include(p => p.Persona).AsQueryable();
+            
+            if (!string.IsNullOrEmpty(ci))
+            {
+                query = query.Where(p => p.Persona.Ci.Contains(ci));
+            }
+            
+            return await query.ToListAsync();
         }
 
         public async Task<List<Paciente>> ObtenerPorMedicoAsync(int medicoId)

@@ -34,7 +34,7 @@ const RecepcionistaDashboard = () => {
 
         setData({
           pacientesHoyCount: consultas.length,
-          cobrosDiaSum: facturasPagadas.reduce((acc, f) => acc + (f.total || 0), 0),
+          cobrosDiaSum: facturasPagadas.reduce((acc, f) => acc + (f.montoTotal || 0), 0),
           alertasPendientes: alertas
         });
       } catch (err) {

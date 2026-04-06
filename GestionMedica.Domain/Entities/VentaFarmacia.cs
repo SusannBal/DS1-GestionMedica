@@ -16,18 +16,31 @@ public class VentaFarmacia
     [Required]
     public int MetodoPagoId { get; set; }
 
+    public int? RecetaId { get; set; }
+    public int? PersonalMedicoId { get; set; }
+
     [Required]
     public DateTime FechaVenta { get; set; }
 
     [Required]
     [Column(TypeName = "decimal(10,2)")]
-    public decimal TotalPagado { get; set; }
+    public decimal Total { get; set; }
+
+    [Required]
+    [MaxLength(50)]
+    public string Estado { get; set; } = "Completada";
 
     [ForeignKey(nameof(UsuarioId))]
     public Usuario? Usuario { get; set; }
 
     [ForeignKey(nameof(MetodoPagoId))]
     public MetodoPago? MetodoPago { get; set; }
+
+    [ForeignKey(nameof(RecetaId))]
+    public Receta? Receta { get; set; }
+
+    [ForeignKey(nameof(PersonalMedicoId))]
+    public PersonalMedico? PersonalMedico { get; set; }
 
     public ICollection<DetalleVentaFarmacia> DetallesVentaFarmacia { get; set; } = new List<DetalleVentaFarmacia>();
 }

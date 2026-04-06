@@ -6,7 +6,7 @@ export const notificacionService = {
    * Body: { pacienteId: number, motivo: string }
    */
   async simulateWhatsApp(notificationData) {
-    const { data } = await api.post('/api/Notification/whatsapp', notificationData);
+    const { data } = await api.post('/Notification/whatsapp', notificationData);
     return data;
   },
 
@@ -17,10 +17,10 @@ export const notificacionService = {
    */
   async getAlertasPendientes() {
     try {
-      const { data } = await api.get('/api/Notification/pendientes');
+      const { data } = await api.get('/Notification/pendientes');
       return data;
     } catch (error) {
-      console.warn('Endpoint /api/Notification/pendientes not found, returning mock data.');
+      console.warn('Endpoint /Notification/pendientes not found, returning mock data.');
       return [
         { 
           id: 1, 
@@ -35,7 +35,7 @@ export const notificacionService = {
   },
 
   async markAsRead(id) {
-    const { data } = await api.put(`/api/Notification/${id}/atendida`);
+    const { data } = await api.put(`/Notification/${id}/atendida`);
     return data;
   }
 };

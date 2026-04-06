@@ -802,13 +802,24 @@ namespace GestionMedica.Infrastructure.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
                     b.Property<DateTime>("FechaVenta")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<int>("MetodoPagoId")
                         .HasColumnType("integer");
 
-                    b.Property<decimal>("TotalPagado")
+                    b.Property<int?>("PersonalMedicoId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("RecetaId")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("Total")
                         .HasColumnType("decimal(10,2)");
 
                     b.Property<int>("UsuarioId")
@@ -817,6 +828,10 @@ namespace GestionMedica.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("MetodoPagoId");
+
+                    b.HasIndex("PersonalMedicoId");
+
+                    b.HasIndex("RecetaId");
 
                     b.HasIndex("UsuarioId");
 
@@ -1092,6 +1107,14 @@ namespace GestionMedica.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("GestionMedica.Domain.Entities.PersonalMedico", "PersonalMedico")
+                        .WithMany()
+                        .HasForeignKey("PersonalMedicoId");
+
+                    b.HasOne("GestionMedica.Domain.Entities.Receta", "Receta")
+                        .WithMany()
+                        .HasForeignKey("RecetaId");
+
                     b.HasOne("GestionMedica.Domain.Entities.Usuario", "Usuario")
                         .WithMany("VentasFarmacia")
                         .HasForeignKey("UsuarioId")
@@ -1099,6 +1122,10 @@ namespace GestionMedica.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("MetodoPago");
+
+                    b.Navigation("PersonalMedico");
+
+                    b.Navigation("Receta");
 
                     b.Navigation("Usuario");
                 });

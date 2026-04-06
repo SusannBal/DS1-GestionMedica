@@ -7,6 +7,18 @@ import {
   CurrencyDollarIcon,
   DocumentChartBarIcon
 } from '@heroicons/react/24/outline';
+import { 
+  Chart as ChartJS, 
+  CategoryScale, 
+  LinearScale, 
+  BarElement, 
+  Title, 
+  Tooltip, 
+  Legend, 
+  ArcElement, 
+  PointElement, 
+  LineElement 
+} from 'chart.js';
 import { Bar, Line, Pie } from 'react-chartjs-2';
 import { facturacionService } from '@/services/facturacion';
 import { agendaService } from '@/services/agenda';
@@ -14,6 +26,19 @@ import { useToast } from '@/contexts/ToastContext';
 import { exportToExcel, exportToPDF } from '@/utils/exportUtils';
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
+
+// Register ChartJS components
+ChartJS.register(
+  CategoryScale,
+  LinearScale,
+  BarElement,
+  Title,
+  Tooltip,
+  Legend,
+  ArcElement,
+  PointElement,
+  LineElement
+);
 
 const ReportesFinancieros = () => {
   const { showToast } = useToast();
@@ -40,10 +65,16 @@ const ReportesFinancieros = () => {
       const mensualValues = new Array(12).fill(0);
       resumenAnual.forEach(r => { mensualValues[r.mes - 1] = r.totalIngresos; });
 
-      // Process Specialties (Mocking for now as backend doesn't aggregate by specialty name yet)
+      // Process Specialties (using Consulta information from Facturas)
+      const specMap = {};
+      facturasAnuales.forEach(f => {
+        const specName = f.consulta?.especialidadDerivacion || 'Consulta General'; // Fallback
+        specMap[specName] = (specMap[specName] || 0) + f.montoTotal;
+      });
+
       const specialData = {
-          labels: ['General', 'Cardiología', 'Pediatría', 'Otros'],
-          values: [450, 320, 280, 150]
+          labels: Object.keys(specMap).length > 0 ? Object.keys(specMap) : ['Sin Datos'],
+          values: Object.values(specMap).length > 0 ? Object.values(specMap) : [0]
       };
 
       setData({

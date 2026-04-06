@@ -18,33 +18,42 @@ namespace GestionMedica.Aplication.Services
             _personaRepo = personaRepo;
         }
 
-        public async Task<List<Paciente>> ObtenerTodos() => await _repo.ObtenerTodosAsync();
+        public async Task<List<Paciente>> ObtenerTodos(string? ci = null) => await _repo.ObtenerTodosAsync(ci);
         public async Task<List<Paciente>> ObtenerPorMedico(int medicoId) => await _repo.ObtenerPorMedicoAsync(medicoId);
         public async Task<Paciente?> ObtenerPorId(int id) => await _repo.ObtenerPorIdAsync(id);
 
         public async Task Crear(PacienteDTO dto)
         {
-            // Handle Unified Case: create Persona first if it's provided in the DTO
             if (dto.Persona != null && dto.PersonaId == 0)
             {
-                var persona = new Persona
+                var allPersonas = await _personaRepo.ObtenerTodosAsync();
+                var existingPersona = allPersonas.FirstOrDefault(p => p.Ci == dto.Persona.Ci);
+                
+                if (existingPersona != null)
                 {
-                    Nombre = dto.Persona.Nombre,
-                    Apellido = dto.Persona.Apellido,
-                    Ci = dto.Persona.Ci,
-                    FechaNac = dto.Persona.FechaNac,
-                    Direccion = dto.Persona.Direccion,
-                    Telefono = dto.Persona.Telefono,
-                    LugarNacimiento = dto.Persona.LugarNacimiento,
-                    Email = dto.Persona.Email,
-                    Genero = dto.Persona.Genero,
-                    Ocupacion = dto.Persona.Ocupacion,
-                    EstadoCivil = dto.Persona.EstadoCivil,
-                    NivelEducativo = dto.Persona.NivelEducativo,
-                    Religion = dto.Persona.Religion
-                };
-                await _personaRepo.CrearAsync(persona);
-                dto.PersonaId = (int?)persona.Id ?? 0;
+                    dto.PersonaId = existingPersona.Id;
+                }
+                else
+                {
+                    var persona = new Persona
+                    {
+                        Nombre = dto.Persona.Nombre,
+                        Apellido = dto.Persona.Apellido,
+                        Ci = dto.Persona.Ci,
+                        FechaNac = dto.Persona.FechaNac,
+                        Direccion = dto.Persona.Direccion,
+                        Telefono = dto.Persona.Telefono,
+                        LugarNacimiento = dto.Persona.LugarNacimiento,
+                        Email = dto.Persona.Email,
+                        Genero = dto.Persona.Genero,
+                        Ocupacion = dto.Persona.Ocupacion,
+                        EstadoCivil = dto.Persona.EstadoCivil,
+                        NivelEducativo = dto.Persona.NivelEducativo,
+                        Religion = dto.Persona.Religion
+                    };
+                    await _personaRepo.CrearAsync(persona);
+                    dto.PersonaId = persona.Id;
+                }
             }
 
             var entity = new Paciente

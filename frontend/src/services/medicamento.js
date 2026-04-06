@@ -1,10 +1,10 @@
 import api from './api';
 export const medicamentoService = {
-  getAll: (params) => api.get('/Medicamento', { params }),
-  getById: (id) => api.get(`/Medicamento/${id}`),
-  create: (data) => api.post('/Medicamento', data),
-  update: (id, data) => api.put(`/Medicamento/${id}`, data),
-  delete: (id) => api.delete(`/Medicamento/${id}`),
-  descontarStock: (id, cantidad) => api.post(`/Medicamento/${id}/descontar`, { cantidad }),
-  getMovimientos: (params) => api.get('/MovimientoInventario', { params }),
+  getAll: async (params) => { const { data } = await api.get('/Medicamento', { params }); return data; },
+  getById: async (id) => { const { data } = await api.get(`/Medicamento/${id}`); return data; },
+  create: async (payload) => { const { data } = await api.post('/Medicamento', payload); return data; },
+  update: async (id, payload) => { const { data } = await api.put(`/Medicamento/${id}`, payload); return data; },
+  delete: async (id) => { const { data } = await api.delete(`/Medicamento/${id}`); return data; },
+  descontarStock: async (id, cantidad) => { const { data } = await api.post(`/Medicamento/${id}/descontar`, { cantidad }); return data; },
+  getMovimientos: async (params) => { const { data } = await api.get('/MovimientoInventario', { params }); return data; },
 };

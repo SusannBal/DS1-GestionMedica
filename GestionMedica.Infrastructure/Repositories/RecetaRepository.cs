@@ -16,28 +16,40 @@ namespace GestionMedica.Infrastructure.Repositories
             _context = context;
         }
 
-        public async Task<List<Receta>> ObtenerTodosAsync() => await _context.Set<Receta>().ToListAsync();
+        public async Task<List<Receta>> ObtenerTodosAsync() => 
+            await _context.Recetas
+                .Include(r => r.AtencionMedica)
+                    .ThenInclude(am => am.PersonalMedico)
+                        .ThenInclude(pm => pm.Persona)
+                .Include(r => r.DetallesReceta)
+                    .ThenInclude(d => d.Medicamento)
+                .ToListAsync();
 
-        public async Task<Receta?> ObtenerPorIdAsync(int id) => await _context.Set<Receta>().FindAsync(id);
+        public async Task<Receta?> ObtenerPorIdAsync(int id) => 
+            await _context.Recetas
+                .Include(r => r.AtencionMedica)
+                .Include(r => r.DetallesReceta)
+                    .ThenInclude(d => d.Medicamento)
+                .FirstOrDefaultAsync(r => r.Id == id);
 
         public async Task CrearAsync(Receta entity)
         {
-            _context.Set<Receta>().Add(entity);
+            _context.Recetas.Add(entity);
             await _context.SaveChangesAsync();
         }
 
         public async Task ActualizarAsync(Receta entity)
         {
-            _context.Set<Receta>().Update(entity);
+            _context.Recetas.Update(entity);
             await _context.SaveChangesAsync();
         }
 
         public async Task EliminarAsync(int id)
         {
-            var entity = await _context.Set<Receta>().FindAsync(id);
+            var entity = await _context.Recetas.FindAsync(id);
             if (entity != null)
             {
-                _context.Set<Receta>().Remove(entity);
+                _context.Recetas.Remove(entity);
                 await _context.SaveChangesAsync();
             }
         }

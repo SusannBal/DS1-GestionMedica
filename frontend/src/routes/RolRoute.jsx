@@ -2,10 +2,12 @@ import React from 'react';
 import { Navigate, Outlet } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 
-const RolRoute = ({ allowedRoles = [] }) => {
-  const { rol } = useAuth();
+const RolRoute = ({ allowedRoles = [], module = null }) => {
+  const { rol, hasAccess } = useAuth();
 
-  if (!rol || !allowedRoles.includes(rol)) {
+  const isAllowed = allowedRoles.includes(rol) && (!module || hasAccess(module));
+
+  if (!rol || !isAllowed) {
     return <Navigate to="/dashboard" replace />;
   }
 

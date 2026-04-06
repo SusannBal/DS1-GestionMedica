@@ -13,9 +13,15 @@ public class VentaFarmaciaDTO
     [Required]
     public int MetodoPagoId { get; set; }
 
+    public int? RecetaId { get; set; }
+    public int? PersonalMedicoId { get; set; }
+
     [Required]
     public DateTime FechaVenta { get; set; }
 
     [Required]
-    public decimal TotalPagado { get; set; }
+    public decimal Total { get; set; }
+
+    [Required]
+    public string Estado { get; set; } = "Completada";
 }

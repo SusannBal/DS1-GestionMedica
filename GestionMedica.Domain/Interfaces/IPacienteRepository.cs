@@ -6,7 +6,7 @@ namespace GestionMedica.Domain.Interfaces
 {
     public interface IPacienteRepository
     {
-        Task<List<Paciente>> ObtenerTodosAsync();
+        Task<List<Paciente>> ObtenerTodosAsync(string? ci = null);
         Task<List<Paciente>> ObtenerPorMedicoAsync(int medicoId);
         Task<Paciente?> ObtenerPorIdAsync(int id);
         Task CrearAsync(Paciente entity);

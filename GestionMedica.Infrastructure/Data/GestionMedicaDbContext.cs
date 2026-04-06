@@ -102,7 +102,7 @@ namespace GestionMedica.Infrastructure.Data
             modelBuilder.Entity<Triaje>().Property(x => x.Temperatura).HasColumnType("decimal(4,2)");
             modelBuilder.Entity<Medicamento>().Property(x => x.PrecioUnitario).HasColumnType("decimal(10,2)");
             modelBuilder.Entity<Lote>().Property(x => x.PrecioCompra).HasColumnType("decimal(10,2)");
-            modelBuilder.Entity<VentaFarmacia>().Property(x => x.TotalPagado).HasColumnType("decimal(10,2)");
+            modelBuilder.Entity<VentaFarmacia>().Property(x => x.Total).HasColumnType("decimal(10,2)");
             modelBuilder.Entity<DetalleVentaFarmacia>().Property(x => x.PrecioUnitario).HasColumnType("decimal(10,2)");
 
 
