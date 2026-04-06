@@ -9,17 +9,20 @@ export const ROLES = {
   SECRETARIA:    'Secretaria',
   RECEPCIONISTA: 'Recepcionista',
   FARMACEUTICO:  'Farmaceutico',
+  FARMACEUTICO_ACCENT: 'Farmacéutico',
+  MEDICO:        'Medico',
+  MEDICO_ACCENT:  'Médico',
 };
 
-// Modules accessible per role
+// Modules accessible per role (using normalized keys)
 export const ROL_MODULES = {
-  [ROLES.DIRECTOR]:      ['dashboard','pacientes','agenda','triaje','consulta','farmacia','facturacion','reportes','config'],
-  [ROLES.ENCARGADO]:     ['dashboard','pacientes','agenda','triaje','consulta','farmacia','facturacion','reportes','config'],
-  [ROLES.MEDICO]:        ['dashboard','pacientes','consulta','triaje'],
-  [ROLES.ENFERMERA]:     ['dashboard','triaje','agenda','pacientes'],
-  [ROLES.SECRETARIA]:    ['dashboard','pacientes','agenda','facturacion','reportes'],
-  [ROLES.RECEPCIONISTA]: ['dashboard','pacientes','agenda'],
-  [ROLES.FARMACEUTICO]:  ['dashboard','farmacia'],
+  director:      ['dashboard','pacientes','agenda','triaje','consulta','farmacia','facturacion','reportes','config'],
+  encargado:     ['dashboard','pacientes','agenda','triaje','consulta','farmacia','facturacion','reportes','config'],
+  medico:        ['dashboard','pacientes','consulta','triaje'],
+  enfermera:     ['dashboard','triaje','agenda','pacientes'],
+  secretaria:    ['dashboard','pacientes','agenda','facturacion','reportes'],
+  recepcionista: ['dashboard','pacientes','agenda'],
+  farmaceutico:  ['dashboard','farmacia'],
 };
 
 export function useAuth() {
@@ -28,12 +31,19 @@ export function useAuth() {
   const hasAccess = (module) => {
     if (!rol) return false;
     
+    // Normalize role for robust mapping
+    const normalizedRolForAccess = rol.toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .trim();
+
     // Rule: Encargado only has access to reportes if accesoFinanzas is true
-    if (rol === ROLES.ENCARGADO && module === 'reportes' && !user?.accesoFinanzas) {
+    if (normalizedRolForAccess === 'encargado' && module === 'reportes' && !user?.accesoFinanzas) {
       return false;
     }
 
-    return (ROL_MODULES[rol] ?? []).includes(module);
+    // Map the normalized role to ROL_MODULES (which use non-accented lowercase keys now)
+    return (ROL_MODULES[normalizedRolForAccess] ?? []).includes(module);
   };
 
   const hasRole = (...roles) => roles.includes(rol);

@@ -59,7 +59,7 @@ const AppRouter = () => {
           <Route path="/consulta/nueva" element={<ConsultaMedica />} />
 
           {/* Farmacia Module (Pharmacist / Director) */}
-          <Route element={<RolRoute allowedRoles={[ROLES.DIRECTOR, ROLES.FARMACEUTICO]} />}>
+          <Route element={<RolRoute allowedRoles={[ROLES.DIRECTOR, ROLES.FARMACEUTICO, ROLES.FARMACEUTICO_ACCENT]} />}>
             <Route path="/farmacia" element={<FarmaciaVentas />} />
             <Route path="/farmacia/inventario" element={<FarmaciaInventario />} />
           </Route>

@@ -10,6 +10,7 @@ import { medicamentoService } from '@/services/medicamento';
 import { recetaService } from '@/services/receta';
 import { useToast } from '@/contexts/ToastContext';
 import { Link } from 'react-router-dom';
+import Button from '@/components/ui/Button';
 
 const FarmaceuticoDashboard = () => {
   const { showToast } = useToast();

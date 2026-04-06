@@ -14,25 +14,31 @@ const DashboardRouter = () => {
   const { rol, nombre, ROLES } = useAuth();
 
   const renderDashboard = () => {
-    switch (rol) {
-      case ROLES.DIRECTOR:
-      case 'Director':
-      case 'ADMINISTRADOR':     return <DirectorDashboard />;
-      case ROLES.ENCARGADO:
-      case 'Encargado':         return <DirectorDashboard />; 
-      case ROLES.MEDICO:
-      case 'Medico':
-      case 'Doctor':
-      case 'DOCTOR':            return <MedicoDashboard />;
-      case ROLES.ENFERMERA:
-      case 'Enfermera':         return <EnfermeraDashboard />;
-      case ROLES.SECRETARIA:
-      case 'Secretaria':        return <SecretariaDashboard />;
-      case ROLES.RECEPCIONISTA:
-      case 'Recepcionista':     return <RecepcionistaDashboard />;
-      case ROLES.FARMACEUTICO:
-      case 'Farmaceutico':      return <FarmaceuticoDashboard />;
-      default: return <div className="p-8 bg-amber-50 text-amber-700 rounded-2xl">Rol no reconocido para el dashboard.</div>;
+    // Normalization to handle accents and casing (e.g., Farmacéutico -> farmaceutico)
+    const normalizedRol = rol?.toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .trim();
+
+    switch (normalizedRol) {
+      case 'director':
+      case 'administrador':
+      case 'encargado':     return <DirectorDashboard />;
+      
+      case 'medico':
+      case 'doctor':        return <MedicoDashboard />;
+      
+      case 'enfermera':     return <EnfermeraDashboard />;
+      
+      case 'secretaria':    return <SecretariaDashboard />;
+      
+      case 'recepcionista': return <RecepcionistaDashboard />;
+      
+      case 'farmaceutico':  return <FarmaceuticoDashboard />;
+
+      default: 
+        console.warn('Rol no reconocido:', rol, '(', normalizedRol, ')');
+        return <div className="p-8 bg-amber-50 text-amber-700 rounded-2xl">Rol no reconocido para el dashboard.</div>;
     }
   };
 
