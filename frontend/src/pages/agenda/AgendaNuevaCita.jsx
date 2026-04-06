@@ -61,15 +61,16 @@ const AgendaNuevaCita = ({ onClose, onSuccess }) => {
 
   const onSubmit = async (data) => {
     try {
-      if (!user?.usuarioId) {
-        showToast('error', 'Error: Usuario no identificado');
+      // auth.js guarda el id del usuario como `id`, no `usuarioId`
+      if (!user?.id) {
+        showToast('error', 'Error: Usuario no identificado. Vuelve a iniciar sesión.');
         return;
       }
 
       const payload = {
         pacienteId: parseInt(data.pacienteId),
         personalMedicoId: parseInt(data.personalMedicoId),
-        usuarioId: user.usuarioId,
+        usuarioId: user.id,
         fechaHora: new Date(data.fechaHora).toISOString(),
         estado: 'Pendiente',
         precio: parseFloat(data.precio)

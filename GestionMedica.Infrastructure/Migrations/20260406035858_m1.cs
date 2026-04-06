@@ -31,7 +31,10 @@ namespace GestionMedica.Infrastructure.Migrations
                 {
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    Nombre = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false)
+                    Nombre = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    Descripcion = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: true),
+                    TarifaBase = table.Column<decimal>(type: "numeric", nullable: false),
+                    DuracionCita = table.Column<int>(type: "integer", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -46,7 +49,8 @@ namespace GestionMedica.Infrastructure.Migrations
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     Nombre = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
                     Presentacion = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
-                    PrecioUnitario = table.Column<decimal>(type: "numeric(10,2)", nullable: false)
+                    PrecioUnitario = table.Column<decimal>(type: "numeric(10,2)", nullable: false),
+                    StockMinimo = table.Column<int>(type: "integer", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -80,7 +84,13 @@ namespace GestionMedica.Infrastructure.Migrations
                     FechaNac = table.Column<DateOnly>(type: "date", nullable: false),
                     Direccion = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
                     Telefono = table.Column<string>(type: "character varying(12)", maxLength: 12, nullable: false),
-                    LugarNacimiento = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false)
+                    LugarNacimiento = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                    Email = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
+                    Genero = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: true),
+                    Ocupacion = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
+                    EstadoCivil = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
+                    NivelEducativo = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
+                    Religion = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true)
                 },
                 constraints: table =>
                 {
@@ -131,7 +141,13 @@ namespace GestionMedica.Infrastructure.Migrations
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     PersonaId = table.Column<int>(type: "integer", nullable: false),
-                    TipoSangre = table.Column<string>(type: "character varying(5)", maxLength: 5, nullable: false)
+                    TipoSangre = table.Column<string>(type: "character varying(5)", maxLength: 5, nullable: false),
+                    Alergias = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
+                    Antecedentes = table.Column<string>(type: "character varying(1000)", maxLength: 1000, nullable: true),
+                    ContactoEmergenciaNombre = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
+                    ContactoEmergenciaTelefono = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: true),
+                    HabitosToxicos = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true),
+                    FechaRegistro = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -151,7 +167,9 @@ namespace GestionMedica.Infrastructure.Migrations
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     PersonaId = table.Column<int>(type: "integer", nullable: false),
-                    AniosExperiencia = table.Column<int>(type: "integer", nullable: false)
+                    AniosExperiencia = table.Column<int>(type: "integer", nullable: false),
+                    NumeroLicencia = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
+                    Horario = table.Column<string>(type: "text", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -171,6 +189,10 @@ namespace GestionMedica.Infrastructure.Migrations
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     PersonaId = table.Column<int>(type: "integer", nullable: false),
+                    Username = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    Password = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: false),
+                    Activo = table.Column<bool>(type: "boolean", nullable: false),
+                    AccesoFinanzas = table.Column<bool>(type: "boolean", nullable: false),
                     Email = table.Column<string>(type: "character varying(70)", maxLength: 70, nullable: false)
                 },
                 constraints: table =>
@@ -221,7 +243,14 @@ namespace GestionMedica.Infrastructure.Migrations
                     UsuarioId = table.Column<int>(type: "integer", nullable: false),
                     FechaHora = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     Estado = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
-                    Precio = table.Column<decimal>(type: "numeric(10,2)", nullable: false)
+                    Precio = table.Column<decimal>(type: "numeric(10,2)", nullable: false),
+                    Subjetivo = table.Column<string>(type: "text", nullable: true),
+                    Objetivo = table.Column<string>(type: "text", nullable: true),
+                    Analisis = table.Column<string>(type: "text", nullable: true),
+                    Plan = table.Column<string>(type: "text", nullable: true),
+                    EspecialidadDerivacion = table.Column<string>(type: "text", nullable: true),
+                    MotivoDerivacion = table.Column<string>(type: "text", nullable: true),
+                    Imagenes = table.Column<string>(type: "jsonb", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -303,34 +332,6 @@ namespace GestionMedica.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "VentasFarmacia",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "integer", nullable: false)
-                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    UsuarioId = table.Column<int>(type: "integer", nullable: false),
-                    MetodoPagoId = table.Column<int>(type: "integer", nullable: false),
-                    FechaVenta = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    TotalPagado = table.Column<decimal>(type: "numeric(10,2)", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_VentasFarmacia", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_VentasFarmacia_MetodosPago_MetodoPagoId",
-                        column: x => x.MetodoPagoId,
-                        principalTable: "MetodosPago",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_VentasFarmacia_Usuarios_UsuarioId",
-                        column: x => x.UsuarioId,
-                        principalTable: "Usuarios",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "AtencionesMedicas",
                 columns: table => new
                 {
@@ -338,9 +339,12 @@ namespace GestionMedica.Infrastructure.Migrations
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     ConsultaId = table.Column<int>(type: "integer", nullable: false),
                     PersonalMedicoId = table.Column<int>(type: "integer", nullable: false),
-                    MotivoConsulta = table.Column<string>(type: "text", nullable: false),
-                    Sintomas = table.Column<string>(type: "text", nullable: false),
-                    Tratamiento = table.Column<string>(type: "text", nullable: false),
+                    Subjetivo = table.Column<string>(type: "text", nullable: false),
+                    Objetivo = table.Column<string>(type: "text", nullable: false),
+                    Avaluo = table.Column<string>(type: "text", nullable: false),
+                    Plan = table.Column<string>(type: "text", nullable: false),
+                    FeDeErratas = table.Column<string>(type: "text", nullable: true),
+                    IsLocked = table.Column<bool>(type: "boolean", nullable: false),
                     FechaHora = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
                 },
                 constraints: table =>
@@ -371,6 +375,8 @@ namespace GestionMedica.Infrastructure.Migrations
                     MetodoPagoId = table.Column<int>(type: "integer", nullable: false),
                     RazonSocial = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
                     NitCi = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
+                    MontoSubtotal = table.Column<decimal>(type: "numeric(10,2)", nullable: false),
+                    MontoDescuento = table.Column<decimal>(type: "numeric(10,2)", nullable: false),
                     MontoTotal = table.Column<decimal>(type: "numeric(10,2)", nullable: false),
                     FechaEmision = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     NroFactura = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
@@ -430,34 +436,6 @@ namespace GestionMedica.Infrastructure.Migrations
                         name: "FK_Triajes_PersonalMedicos_PersonalMedicoId",
                         column: x => x.PersonalMedicoId,
                         principalTable: "PersonalMedicos",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "DetallesVentaFarmacia",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "integer", nullable: false)
-                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    VentaId = table.Column<int>(type: "integer", nullable: false),
-                    MedicamentoId = table.Column<int>(type: "integer", nullable: false),
-                    Cantidad = table.Column<int>(type: "integer", nullable: false),
-                    PrecioUnitario = table.Column<decimal>(type: "numeric(10,2)", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_DetallesVentaFarmacia", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_DetallesVentaFarmacia_Medicamentos_MedicamentoId",
-                        column: x => x.MedicamentoId,
-                        principalTable: "Medicamentos",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_DetallesVentaFarmacia_VentasFarmacia_VentaId",
-                        column: x => x.VentaId,
-                        principalTable: "VentasFarmacia",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                 });
@@ -534,6 +512,75 @@ namespace GestionMedica.Infrastructure.Migrations
                         name: "FK_DetallesReceta_Recetas_RecetaId",
                         column: x => x.RecetaId,
                         principalTable: "Recetas",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "VentasFarmacia",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    UsuarioId = table.Column<int>(type: "integer", nullable: false),
+                    MetodoPagoId = table.Column<int>(type: "integer", nullable: false),
+                    RecetaId = table.Column<int>(type: "integer", nullable: true),
+                    PersonalMedicoId = table.Column<int>(type: "integer", nullable: true),
+                    FechaVenta = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    Total = table.Column<decimal>(type: "numeric(10,2)", nullable: false),
+                    Estado = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_VentasFarmacia", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_VentasFarmacia_MetodosPago_MetodoPagoId",
+                        column: x => x.MetodoPagoId,
+                        principalTable: "MetodosPago",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_VentasFarmacia_PersonalMedicos_PersonalMedicoId",
+                        column: x => x.PersonalMedicoId,
+                        principalTable: "PersonalMedicos",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_VentasFarmacia_Recetas_RecetaId",
+                        column: x => x.RecetaId,
+                        principalTable: "Recetas",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_VentasFarmacia_Usuarios_UsuarioId",
+                        column: x => x.UsuarioId,
+                        principalTable: "Usuarios",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "DetallesVentaFarmacia",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    VentaId = table.Column<int>(type: "integer", nullable: false),
+                    MedicamentoId = table.Column<int>(type: "integer", nullable: false),
+                    Cantidad = table.Column<int>(type: "integer", nullable: false),
+                    PrecioUnitario = table.Column<decimal>(type: "numeric(10,2)", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_DetallesVentaFarmacia", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_DetallesVentaFarmacia_Medicamentos_MedicamentoId",
+                        column: x => x.MedicamentoId,
+                        principalTable: "Medicamentos",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_DetallesVentaFarmacia_VentasFarmacia_VentaId",
+                        column: x => x.VentaId,
+                        principalTable: "VentasFarmacia",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                 });
@@ -698,6 +745,16 @@ namespace GestionMedica.Infrastructure.Migrations
                 column: "MetodoPagoId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_VentasFarmacia_PersonalMedicoId",
+                table: "VentasFarmacia",
+                column: "PersonalMedicoId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_VentasFarmacia_RecetaId",
+                table: "VentasFarmacia",
+                column: "RecetaId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_VentasFarmacia_UsuarioId",
                 table: "VentasFarmacia",
                 column: "UsuarioId");
@@ -731,9 +788,6 @@ namespace GestionMedica.Infrastructure.Migrations
                 name: "UsuarioRoles");
 
             migrationBuilder.DropTable(
-                name: "Recetas");
-
-            migrationBuilder.DropTable(
                 name: "VentasFarmacia");
 
             migrationBuilder.DropTable(
@@ -749,13 +803,16 @@ namespace GestionMedica.Infrastructure.Migrations
                 name: "Roles");
 
             migrationBuilder.DropTable(
-                name: "AtencionesMedicas");
-
-            migrationBuilder.DropTable(
                 name: "MetodosPago");
 
             migrationBuilder.DropTable(
+                name: "Recetas");
+
+            migrationBuilder.DropTable(
                 name: "Medicamentos");
+
+            migrationBuilder.DropTable(
+                name: "AtencionesMedicas");
 
             migrationBuilder.DropTable(
                 name: "Consultas");

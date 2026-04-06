@@ -39,7 +39,7 @@ const MedicoDashboard = () => {
         
         // Use the specialized endpoint instead of filtering all consultas in the frontend
         // This is significantly more efficient and avoids the infinite loop
-        const agenda = await agendaService.getByMedico(medicoId, { fecha: hoy });
+        const agenda = await consultaService.getByMedico(medicoId, { fecha: hoy });
         
         setData({
           citasHoy: agenda,

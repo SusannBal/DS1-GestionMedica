@@ -22,8 +22,15 @@ export function AuthProvider({ children }) {
 
   const login = useCallback(async (usuario, contrasena) => {
     const data = await authService.login(usuario, contrasena);
-    // data = { token, rol, nombre }
-    setUser({ ...data }); 
+    // Normalize to the same shape stored in localStorage by authService.login:
+    // { nombre, rol, id, medicoId, accesoFinanzas }
+    setUser({
+      nombre:         data.nombre,
+      rol:            data.rol,
+      id:             data.usuarioId,
+      medicoId:       data.medicoId,
+      accesoFinanzas: data.accesoFinanzas,
+    });
     return data;
   }, []);
 

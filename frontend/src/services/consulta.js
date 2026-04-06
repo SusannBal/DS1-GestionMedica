@@ -1,6 +1,12 @@
 import api from './api';
 
 export const consultaService = {
+  async getByPaciente(pacienteId, params = {}) {
+    // GET /Consulta?pacienteId={id}&sort=-fecha
+    const { data } = await api.get('/Consulta', { params: { ...params, pacienteId, sort: '-fecha' } });
+    return data;
+  },
+
   async getAll(params = {}) {
     // GET /AtencionMedica (or Consulta depending on mapping)
     const { data } = await api.get('/Consulta', { params });

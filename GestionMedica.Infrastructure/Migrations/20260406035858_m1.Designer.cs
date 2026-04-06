@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace GestionMedica.Infrastructure.Migrations
 {
     [DbContext(typeof(GestionMedicaDbContext))]
-    [Migration("20260405193930_AddRemainingRegistrationFields")]
-    partial class AddRemainingRegistrationFields
+    [Migration("20260406035858_m1")]
+    partial class m1
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -33,24 +33,34 @@ namespace GestionMedica.Infrastructure.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Avaluo")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<int>("ConsultaId")
                         .HasColumnType("integer");
+
+                    b.Property<string>("FeDeErratas")
+                        .HasColumnType("text");
 
                     b.Property<DateTime>("FechaHora")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("MotivoConsulta")
+                    b.Property<bool>("IsLocked")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Objetivo")
                         .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<int>("PersonalMedicoId")
                         .HasColumnType("integer");
 
-                    b.Property<string>("Sintomas")
+                    b.Property<string>("Plan")
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<string>("Tratamiento")
+                    b.Property<string>("Subjetivo")
                         .IsRequired()
                         .HasColumnType("text");
 
@@ -795,13 +805,24 @@ namespace GestionMedica.Infrastructure.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
                     b.Property<DateTime>("FechaVenta")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<int>("MetodoPagoId")
                         .HasColumnType("integer");
 
-                    b.Property<decimal>("TotalPagado")
+                    b.Property<int?>("PersonalMedicoId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("RecetaId")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("Total")
                         .HasColumnType("decimal(10,2)");
 
                     b.Property<int>("UsuarioId")
@@ -810,6 +831,10 @@ namespace GestionMedica.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("MetodoPagoId");
+
+                    b.HasIndex("PersonalMedicoId");
+
+                    b.HasIndex("RecetaId");
 
                     b.HasIndex("UsuarioId");
 
@@ -1085,6 +1110,14 @@ namespace GestionMedica.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("GestionMedica.Domain.Entities.PersonalMedico", "PersonalMedico")
+                        .WithMany()
+                        .HasForeignKey("PersonalMedicoId");
+
+                    b.HasOne("GestionMedica.Domain.Entities.Receta", "Receta")
+                        .WithMany()
+                        .HasForeignKey("RecetaId");
+
                     b.HasOne("GestionMedica.Domain.Entities.Usuario", "Usuario")
                         .WithMany("VentasFarmacia")
                         .HasForeignKey("UsuarioId")
@@ -1092,6 +1125,10 @@ namespace GestionMedica.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("MetodoPago");
+
+                    b.Navigation("PersonalMedico");
+
+                    b.Navigation("Receta");
 
                     b.Navigation("Usuario");
                 });

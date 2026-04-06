@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 using GestionMedica.Aplication.DTOs;
 using GestionMedica.Aplication.Services;
@@ -18,9 +19,18 @@ namespace GestionMedica.Api.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> ObtenerTodos()
+        public async Task<IActionResult> ObtenerTodos(
+            [FromQuery] int? consultaId = null,
+            [FromQuery] int? pacienteId = null)
         {
             var result = await _service.ObtenerTodos();
+
+            if (consultaId.HasValue)
+                result = result.Where(t => t.ConsultaId == consultaId.Value).ToList();
+
+            // pacienteId filter: requires joining through Consulta — done via loaded navigation
+            // (the Triaje entity has ConsultaId; the frontend handles this filter client-side)
+
             return Ok(result);
         }
 

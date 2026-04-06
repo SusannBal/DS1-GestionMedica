@@ -51,6 +51,7 @@ const ConsultaMedica = () => {
   const [medicos, setMedicos] = useState([]);
   const [medicamentos, setMedicamentos] = useState([]);
   const [proximoDoctorId, setProximoDoctorId] = useState('');
+  const [consultaMedicoId, setConsultaMedicoId] = useState(null);
   
   // Modals state
   const [showRecipeModal, setShowRecipeModal] = useState(false);
@@ -84,6 +85,10 @@ const ConsultaMedica = () => {
         setMedicamentos(medData);
 
         if (existingConsulta) {
+           // Guardar el médico asignado a esta consulta (puede ser diferente al usuario logueado)
+           if (existingConsulta.personalMedicoId) {
+               setConsultaMedicoId(existingConsulta.personalMedicoId);
+           }
            if (existingConsulta.estado === 'Atendido') {
                setIsSaved(true);
                reset({
@@ -111,14 +116,18 @@ const ConsultaMedica = () => {
 
   const onSubmit = async (data) => {
     try {
-      if (!user?.medicoId) {
-          return showToast('error', 'Su usuario no está vinculado a un perfil médico.');
+      // Usar el medicoId del usuario logueado; si no tiene (ej: recepcionista)
+      // intentar usar el médico ya asignado a esta consulta.
+      const medicoIdFinal = user?.medicoId || consultaMedicoId;
+
+      if (!medicoIdFinal) {
+          return showToast('error', 'No se puede determinar el médico responsable de esta consulta.');
       }
 
       const payload = {
         id: consultaId || undefined,
         pacienteId,
-        personalMedicoId: user.medicoId,
+        personalMedicoId: medicoIdFinal,
         usuarioId: user.id,
         fechaHora: new Date().toISOString(),
         estado: 'Atendido',

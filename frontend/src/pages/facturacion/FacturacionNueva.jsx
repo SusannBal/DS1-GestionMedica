@@ -98,9 +98,20 @@ const FacturacionNueva = () => {
 
   const onSubmit = async (data) => {
     try {
+      // El backend requiere un consultaId válido (> 0)
+      if (!consultaId || consultaId <= 0) {
+        showToast('error', 'Error: Debes acceder desde una cita ya atendida en la Agenda para poder facturar.');
+        return;
+      }
+      // auth.js guarda el id del usuario como `id`, no `usuarioId`  
+      if (!user?.id) {
+        showToast('error', 'Error: No se pudo identificar al usuario cajero. Vuelve a iniciar sesión.');
+        return;
+      }
+
       const payload = {
         consultaId: consultaId,
-        usuarioId: user.id, // ID del recepcionista/director que cobra
+        usuarioId: user.id,
         metodoPagoId: Number(data.metodoPagoId),
         razonSocial: data.razonSocial,
         nitCi: data.nitCi,
