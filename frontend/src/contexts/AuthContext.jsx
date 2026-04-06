@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import { authService } from '@/services/auth';
 
 const AuthContext = createContext(null);
@@ -33,7 +33,7 @@ export function AuthProvider({ children }) {
     window.dispatchEvent(new CustomEvent('auth:logout', { detail: { reason } }));
   }, []);
 
-  const value = {
+  const value = useMemo(() => ({
     user,
     loading,
     login,
@@ -41,7 +41,7 @@ export function AuthProvider({ children }) {
     isAuthenticated: !!user,
     rol: user?.rol ?? null,
     nombre: user?.nombre ?? '',
-  };
+  }), [user, loading, login, logout]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

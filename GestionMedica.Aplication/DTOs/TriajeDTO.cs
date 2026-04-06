@@ -10,6 +10,8 @@ public class TriajeDTO
     [Required]
     public int ConsultaId { get; set; }
 
+    public int? PacienteId { get; set; }
+
     [Required]
     public int PersonalMedicoId { get; set; }
 

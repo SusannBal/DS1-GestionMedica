@@ -8,6 +8,7 @@ namespace GestionMedica.Domain.Interfaces
     {
         Task<List<Triaje>> ObtenerTodosAsync();
         Task<Triaje?> ObtenerPorIdAsync(int id);
+        Task<Triaje?> ObtenerPorConsultaIdAsync(int consultaId);
         Task CrearAsync(Triaje entity);
         Task ActualizarAsync(Triaje entity);
         Task EliminarAsync(int id);

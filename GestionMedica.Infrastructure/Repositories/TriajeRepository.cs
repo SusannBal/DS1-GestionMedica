@@ -26,6 +26,11 @@ namespace GestionMedica.Infrastructure.Repositories
             return await _context.Triajes.FindAsync(id);
         }
 
+        public async Task<Triaje?> ObtenerPorConsultaIdAsync(int consultaId)
+        {
+            return await _context.Triajes.FirstOrDefaultAsync(t => t.ConsultaId == consultaId);
+        }
+
         public async Task CrearAsync(Triaje entity)
         {
             _context.Triajes.Add(entity);

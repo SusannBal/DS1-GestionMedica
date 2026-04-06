@@ -42,8 +42,15 @@ namespace GestionMedica.Infrastructure.Repositories
 
         public async Task ActualizarAsync(PersonalMedico entity)
         {
-            _context.PersonalMedicos.Update(entity);
-            await _context.SaveChangesAsync();
+            var existing = await _context.PersonalMedicos
+                .Include(p => p.MedicoEspecialidades)
+                .FirstOrDefaultAsync(p => p.Id == entity.Id);
+
+            if (existing != null)
+            {
+                _context.Entry(existing).CurrentValues.SetValues(entity);
+                await _context.SaveChangesAsync();
+            }
         }
 
         public async Task EliminarAsync(int id)

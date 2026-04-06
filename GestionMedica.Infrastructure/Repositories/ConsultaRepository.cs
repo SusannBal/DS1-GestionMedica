@@ -18,12 +18,22 @@ namespace GestionMedica.Infrastructure.Repositories
 
         public async Task<List<Consulta>> ObtenerTodosAsync()
         {
-            return await _context.Consultas.ToListAsync();
+            return await _context.Consultas
+                .Include(c => c.Paciente)
+                    .ThenInclude(p => p.Persona)
+                .Include(c => c.PersonalMedico)
+                    .ThenInclude(pm => pm.Persona)
+                .ToListAsync();
         }
 
         public async Task<Consulta?> ObtenerPorIdAsync(int id)
         {
-            return await _context.Consultas.FindAsync(id);
+            return await _context.Consultas
+                .Include(c => c.Paciente)
+                    .ThenInclude(p => p.Persona)
+                .Include(c => c.PersonalMedico)
+                    .ThenInclude(pm => pm.Persona)
+                .FirstOrDefaultAsync(c => c.Id == id);
         }
 
         public async Task CrearAsync(Consulta entity)

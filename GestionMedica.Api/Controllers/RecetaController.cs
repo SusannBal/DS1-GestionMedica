@@ -45,5 +45,19 @@ namespace GestionMedica.Api.Controllers
                 return BadRequest(ex.Message);
             }
         }
+
+        [HttpPost("con-detalles")]
+        public async Task<IActionResult> CrearConDetalles(CrearRecetaConDetalleDTO dto)
+        {
+            try
+            {
+                var result = await _service.CrearConDetalles(dto);
+                return CreatedAtAction(nameof(ObtenerPorId), new { id = result.Id }, result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
     }
 }

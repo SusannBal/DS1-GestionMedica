@@ -1,5 +1,6 @@
 using System;
 using System.Threading.Tasks;
+using GestionMedica.Aplication.DTOs;
 using GestionMedica.Aplication.Services;
 using Microsoft.AspNetCore.Mvc;
 
@@ -29,6 +30,48 @@ namespace GestionMedica.Api.Controllers
             var result = await _service.ObtenerPorId(id);
             if (result == null) return NotFound();
             return Ok(result);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Crear(GestionMedica.Aplication.DTOs.MedicamentoDTO dto)
+        {
+            try
+            {
+                var result = await _service.Crear(dto);
+                return CreatedAtAction(nameof(ObtenerPorId), new { id = result.Id }, result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+        [HttpPut("{id}")]
+        public async Task<IActionResult> Actualizar(int id, GestionMedica.Aplication.DTOs.MedicamentoDTO dto)
+        {
+            try
+            {
+                await _service.Actualizar(id, dto);
+                return NoContent();
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> Eliminar(int id)
+        {
+            try
+            {
+                await _service.Eliminar(id);
+                return NoContent();
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
         }
 
         [HttpPost("{id}/descontar")]

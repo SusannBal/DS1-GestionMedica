@@ -8,6 +8,7 @@ namespace GestionMedica.Domain.Interfaces
     {
         Task<List<Factura>> ObtenerTodosAsync();
         Task<Factura?> ObtenerPorIdAsync(int id);
+        Task<Factura?> ObtenerPorConsultaIdAsync(int consultaId);
         Task CrearAsync(Factura entity);
         Task ActualizarAsync(Factura entity);
         Task EliminarAsync(int id);

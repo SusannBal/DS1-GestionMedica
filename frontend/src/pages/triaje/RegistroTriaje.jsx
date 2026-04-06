@@ -51,29 +51,44 @@ const RegistroTriaje = () => {
 
   const onSubmit = async (data) => {
     try {
-      const peso = parseFloat(data.peso);
-      const talla = parseFloat(data.talla);
-      const imc = peso / ((talla / 100) * (talla / 100));
+      // Hardening against NaN and ensuring correct numeric types
+      const pesoValue = parseFloat(data.peso) || 0;
+      let tallaValue = parseFloat(data.talla) || 0;
+      
+      // AUTO-NORMALIZATION: If user enters 1.70 (meters) instead of 170 (cm)
+      if (tallaValue > 0 && tallaValue < 3) {
+        tallaValue = tallaValue * 100;
+      }
+
+      const pulsoValue = parseInt(data.pulso) || 0;
+      const tempValue  = parseFloat(data.temperatura) || 36.5;
+
+      // Calculate IMC safely
+      let imcComputed = tallaValue > 0 ? (pesoValue / ((tallaValue / 100) * (tallaValue / 100))) : 0;
+      
+      // CLAMP IMC: decimal(5,2) in DB only supports up to 999.99
+      if (imcComputed > 999.99) imcComputed = 999.99;
 
       const payload = {
-        consultaId: Number(data.consultaId) || 0,
-        personalMedicoId: user?.medicoId || 1, // Fallback to 1 if not a doctor/nurse user
-        presion: data.presionArterial,
-        peso: peso,
-        talla: talla,
-        imc: parseFloat(imc.toFixed(2)),
-        saturacion: data.saturacion,
-        frecuenciaCardiaca: parseInt(data.pulso),
-        temperatura: data.temperatura ? parseFloat(data.temperatura) : 36.5,
+        consultaId: Number(data.consultaId) || consultaId || 0,
+        pacienteId: Number(data.pacienteId) || pacienteId || 0,
+        personalMedicoId: Number(user?.medicoId) || 0, 
+        presion: data.presionArterial || "0/0",
+        peso: pesoValue,
+        talla: tallaValue,
+        IMC: parseFloat(imcComputed.toFixed(2)) || 0,
+        saturacion: data.saturacion || "0%",
+        frecuenciaCardiaca: pulsoValue,
+        temperatura: tempValue,
         observaciones: data.observaciones || "Ingresa a triaje normal",
         fechaHora: new Date().toISOString()
       };
 
       await triajeService.create(payload);
-      showToast('success', 'Signos vitales registrados. El médico ya visualiza estos datos.');
+      showToast('success', 'Signos registrados correctamente');
       navigate('/agenda');
     } catch (err) {
-      showToast('error', 'Error al registrar: ' + (err.response?.data || err.message));
+      showToast('error', 'Fallo al guardar: ' + (err.response?.data || err.message));
     }
   };
 

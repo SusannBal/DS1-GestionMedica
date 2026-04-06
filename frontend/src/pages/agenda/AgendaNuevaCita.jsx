@@ -26,12 +26,20 @@ const AgendaNuevaCita = ({ onClose, onSuccess }) => {
   const [medicos, setMedicos] = useState([]);
   const [loadingInitial, setLoadingInitial] = useState(true);
 
-  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm({
+  const { register, handleSubmit, formState: { errors, isSubmitting }, setValue } = useForm({
     resolver: zodResolver(schema),
     defaultValues: {
-      precio: 50.0 // Default price
+      precio: 50.0, // Default price
+      pacienteId: new URLSearchParams(window.location.search).get('pacienteId') || ''
     }
   });
+
+  useEffect(() => {
+    const pId = new URLSearchParams(window.location.search).get('pacienteId');
+    if (pId) {
+        setValue('pacienteId', pId);
+    }
+  }, [setValue]);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -53,7 +61,7 @@ const AgendaNuevaCita = ({ onClose, onSuccess }) => {
 
   const onSubmit = async (data) => {
     try {
-      if (!user?.id) {
+      if (!user?.usuarioId) {
         showToast('error', 'Error: Usuario no identificado');
         return;
       }
@@ -61,7 +69,7 @@ const AgendaNuevaCita = ({ onClose, onSuccess }) => {
       const payload = {
         pacienteId: parseInt(data.pacienteId),
         personalMedicoId: parseInt(data.personalMedicoId),
-        usuarioId: user.id,
+        usuarioId: user.usuarioId,
         fechaHora: new Date(data.fechaHora).toISOString(),
         estado: 'Pendiente',
         precio: parseFloat(data.precio)

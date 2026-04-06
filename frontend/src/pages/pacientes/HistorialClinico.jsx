@@ -11,7 +11,9 @@ import {
   BeakerIcon, 
   ChevronLeftIcon,
   ClockIcon,
-  ArchiveBoxIcon
+  ArchiveBoxIcon,
+  CalendarDaysIcon,
+  PlusIcon
 } from '@heroicons/react/24/outline';
 
 const HistorialClinico = () => {
@@ -91,7 +93,9 @@ const HistorialClinico = () => {
           ))}
         </div>
         <div className="flex gap-2">
-          <Button variant="ghost" size="sm" onClick={() => handleExportData('Excel')}>Excel</Button>
+          <Button variant="ghost" size="sm" icon={CalendarDaysIcon} onClick={() => navigate(`/agenda?pacienteId=${id}`)}>Agendar Cita</Button>
+          <Button variant="ghost" size="sm" icon={HeartIcon} onClick={() => navigate(`/triaje?pacienteId=${id}`)}>Nuevo Triaje</Button>
+          <Button variant="outline" size="sm" onClick={() => handleExportData('Excel')}>Excel</Button>
           <Button variant="primary" size="sm" onClick={() => handleExportData('PDF')}>PDF</Button>
         </div>
       </div>

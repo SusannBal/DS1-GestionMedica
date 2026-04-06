@@ -19,10 +19,22 @@ namespace GestionMedica.Aplication.Services
 
         public async Task<List<Consulta>> ObtenerTodos() => await _repo.ObtenerTodosAsync();
         
-        public async Task<List<Consulta>> ObtenerPorMedico(int medicoId)
+        public async Task<List<Consulta>> ObtenerPorMedico(int medicoId, DateTime? fecha = null, string? estado = null)
         {
             var todas = await _repo.ObtenerTodosAsync();
-            return todas.Where(c => c.PersonalMedicoId == medicoId).ToList();
+            var query = todas.Where(c => c.PersonalMedicoId == medicoId);
+            
+            if (fecha.HasValue)
+            {
+                query = query.Where(c => c.FechaHora.Date == fecha.Value.Date);
+            }
+            
+            if (!string.IsNullOrEmpty(estado))
+            {
+                query = query.Where(c => c.Estado.Equals(estado, StringComparison.OrdinalIgnoreCase));
+            }
+
+            return query.ToList();
         }
 
         public async Task<Consulta?> ObtenerPorId(int id) => await _repo.ObtenerPorIdAsync(id);
@@ -65,17 +77,13 @@ namespace GestionMedica.Aplication.Services
                     throw new Exception("Esta consulta ya ha sido completada y no admite más ediciones clínicas.");
                 }
 
-                if (dto.PacienteId <= 0) throw new Exception("PacienteId inválido.");
-                if (dto.PersonalMedicoId <= 0) throw new Exception("PersonalMedicoId inválido.");
-                if (dto.UsuarioId <= 0) throw new Exception("UsuarioId inválido.");
-                if (dto.Precio < 0) throw new Exception("El precio no puede ser negativo.");
+                if (dto.PacienteId > 0) entity.PacienteId = dto.PacienteId;
+                if (dto.PersonalMedicoId > 0) entity.PersonalMedicoId = dto.PersonalMedicoId;
+                if (dto.UsuarioId > 0) entity.UsuarioId = dto.UsuarioId;
+                if (dto.Precio >= 0) entity.Precio = dto.Precio;
                 
-                entity.PacienteId = dto.PacienteId;
-                entity.PersonalMedicoId = dto.PersonalMedicoId;
-                entity.UsuarioId = dto.UsuarioId;
-                entity.FechaHora = dto.FechaHora;
                 entity.Estado = dto.Estado;
-                entity.Precio = dto.Precio;
+                entity.FechaHora = dto.FechaHora;
                 
                 // Only update SOAP fields if NOT yet Atendido or if it's the transition to Atendido
                 entity.Subjetivo = dto.Subjetivo;

@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { medicamentoService } from '@/services/medicamento';
+import { loteService } from '@/services/lote';
 import { useToast } from '@/contexts/ToastContext';
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
@@ -14,15 +15,24 @@ import {
   ExclamationTriangleIcon,
   BeakerIcon,
   CalendarDaysIcon,
-  XMarkIcon
+  XMarkIcon,
+  TrashIcon,
+  TagIcon
 } from '@heroicons/react/24/outline';
 
 const schema = z.object({
   nombre: z.string().min(3, 'Mínimo 3 caracteres').max(100),
-  descripcion: z.string().optional(),
   presentacion: z.string().min(3, 'Ej: Tableta, Jarabe'),
   precioUnitario: z.string().min(1, 'Precio requerido'),
   stockMinimo: z.string().min(1, 'Stock mínimo requerido'),
+  descripcion: z.string().optional(),
+});
+
+const loteSchema = z.object({
+  codigoLote: z.string().min(3, 'Código de lote requerido'),
+  fechaVencimiento: z.string().min(1, 'Fecha requerida'),
+  cantidadInicial: z.string().min(1, 'Cantidad requerida'),
+  precioCompra: z.string().min(1, 'Precio de compra requerido'),
 });
 
 const FarmaciaInventario = () => {
@@ -30,10 +40,21 @@ const FarmaciaInventario = () => {
   const [medicamentos, setMedicamentos] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
+  const [showLoteModal, setShowLoteModal] = useState(false);
   const [editingMed, setEditingMed] = useState(null);
+  const [selectedMedForLote, setSelectedMedForLote] = useState(null);
 
   const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm({
     resolver: zodResolver(schema)
+  });
+
+  const { 
+    register: registerLote, 
+    handleSubmit: handleSubmitLote, 
+    reset: resetLote, 
+    formState: { errors: errorsLote, isSubmitting: isSubmittingLote } 
+  } = useForm({
+    resolver: zodResolver(loteSchema)
   });
 
   const fetchData = async () => {
@@ -74,6 +95,17 @@ const FarmaciaInventario = () => {
     setShowModal(true);
   };
 
+  const handleOpenLoteModal = (med) => {
+    setSelectedMedForLote(med);
+    resetLote({
+        codigoLote: '',
+        fechaVencimiento: new Date(new Date().setFullYear(new Date().getFullYear() + 1)).toISOString().split('T')[0],
+        cantidadInicial: '100',
+        precioCompra: '0'
+    });
+    setShowLoteModal(true);
+  };
+
   const onSubmit = async (data) => {
     try {
       const payload = {
@@ -96,8 +128,39 @@ const FarmaciaInventario = () => {
     }
   };
 
+  const onSubmitLote = async (data) => {
+    try {
+      const payload = {
+        medicamentoId: selectedMedForLote.id,
+        codigoLote: data.codigoLote,
+        fechaVencimiento: data.fechaVencimiento,
+        cantidadInicial: parseInt(data.cantidadInicial),
+        precioCompra: parseFloat(data.precioCompra),
+        stockActual: parseInt(data.cantidadInicial)
+      };
+
+      await loteService.create(payload);
+      showToast('success', 'Stock añadido correctamente');
+      setShowLoteModal(false);
+      fetchData();
+    } catch (err) {
+      showToast('error', 'Error al añadir stock');
+    }
+  };
+
+  const handleDelete = async (id) => {
+    if (!window.confirm('¿Eliminar este producto?')) return;
+    try {
+      await medicamentoService.delete(id);
+      showToast('success', 'Producto eliminado');
+      fetchData();
+    } catch (err) {
+      showToast('error', 'Fallo al eliminar');
+    }
+  };
+
   return (
-    <div className="space-y-10 animate-fade-in">
+    <div className="space-y-10 animate-fade-in pb-20">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
           <h1 className="text-3xl font-black text-neutral-800 flex items-center gap-4 tracking-tight">
@@ -172,8 +235,9 @@ const FarmaciaInventario = () => {
                     </td>
                     <td className="px-10 py-6 text-right">
                        <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                          <button onClick={() => handleOpenModal(m)} className="p-2 text-indigo-600 hover:bg-indigo-50 rounded-xl transition-all"><PencilSquareIcon className="w-5 h-5" /></button>
-                          <button className="p-2 text-rose-600 hover:bg-rose-50 rounded-xl transition-all"><TrashIcon className="w-5 h-5" /></button>
+                          <button onClick={() => handleOpenLoteModal(m)} className="p-2 text-emerald-600 hover:bg-emerald-50 rounded-xl transition-all" title="Añadir Stock"><PlusIcon className="w-5 h-5" /></button>
+                          <button onClick={() => handleOpenModal(m)} className="p-2 text-indigo-600 hover:bg-indigo-50 rounded-xl transition-all" title="Editar"><PencilSquareIcon className="w-5 h-5" /></button>
+                          <button onClick={() => handleDelete(m.id)} className="p-2 text-rose-600 hover:bg-rose-50 rounded-xl transition-all" title="Eliminar"><TrashIcon className="w-5 h-5" /></button>
                        </div>
                     </td>
                  </tr>
@@ -216,10 +280,47 @@ const FarmaciaInventario = () => {
                 </div>
 
                 <div className="flex justify-end gap-3 pt-4">
-                  <Button variant="ghost" type="button" onClick={() => setShowModal(false)}>Cancelar</Button>
-                  <Button variant="primary" type="submit" loading={isSubmitting} className="bg-indigo-600 hover:bg-indigo-700 px-10 shadow-indigo-xl">
-                    {editingMed ? 'Guardar Cambios' : 'Registrar Producto'}
-                  </Button>
+                   <Button variant="ghost" type="button" onClick={() => setShowModal(false)}>Cancelar</Button>
+                   <Button variant="primary" type="submit" loading={isSubmitting} className="bg-indigo-600 hover:bg-indigo-700 px-10 shadow-indigo-xl">
+                     {editingMed ? 'Guardar Cambios' : 'Registrar Producto'}
+                   </Button>
+                </div>
+             </form>
+          </div>
+        </div>
+      )}
+
+      {showLoteModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-neutral-900/60 backdrop-blur-md animate-fade-in" onClick={() => setShowLoteModal(false)} />
+          <div className="relative bg-white w-full max-w-xl rounded-[3rem] shadow-2xl overflow-hidden animate-in zoom-in duration-300">
+             <div className="px-8 py-8 bg-emerald-900 flex items-center justify-between text-white">
+                <div className="flex items-center gap-4">
+                   <TagIcon className="w-8 h-8" />
+                   <div>
+                      <h3 className="text-2xl font-black tracking-tight text-white leading-none mb-1">Añadir Stock</h3>
+                      <p className="text-[10px] font-black uppercase tracking-widest text-emerald-300">{selectedMedForLote?.nombre}</p>
+                   </div>
+                </div>
+                <button onClick={() => setShowLoteModal(false)} className="p-2 hover:bg-white/10 rounded-full transition-all"><XMarkIcon className="w-6 h-6" /></button>
+             </div>
+
+             <form onSubmit={handleSubmitLote(onSubmitLote)} className="p-10 space-y-8">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                   <Input label="Código del Lote" {...registerLote('codigoLote')} error={errorsLote.codigoLote?.message} placeholder="LOT-2026-X" />
+                   <Input label="Fecha Vencimiento" type="date" {...registerLote('fechaVencimiento')} error={errorsLote.fechaVencimiento?.message} />
+                </div>
+                
+                <div className="grid grid-cols-2 gap-8">
+                   <Input label="Cantidad a Ingresar" type="number" {...registerLote('cantidadInicial')} error={errorsLote.cantidadInicial?.message} />
+                   <Input label="Costo de Compra (Bs.)" type="number" step="0.01" {...registerLote('precioCompra')} error={errorsLote.precioCompra?.message} />
+                </div>
+
+                <div className="flex justify-end gap-3 pt-4">
+                   <Button variant="ghost" type="button" onClick={() => setShowLoteModal(false)}>Cancelar</Button>
+                   <Button variant="primary" type="submit" loading={isSubmittingLote} className="bg-emerald-600 hover:bg-emerald-700 px-10 shadow-emerald-xl">
+                     Registrar Ingreso
+                   </Button>
                 </div>
              </form>
           </div>

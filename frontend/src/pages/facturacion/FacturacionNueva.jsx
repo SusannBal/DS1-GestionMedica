@@ -40,7 +40,7 @@ const FacturacionNueva = () => {
   const [metodosPago, setMetodosPago] = useState([]);
   const [consultaId] = useState(Number(searchParams.get('consultaId')) || 0);
 
-  const { register, handleSubmit, formState: { errors, isSubmitting }, watch } = useForm({
+  const { register, handleSubmit, formState: { errors, isSubmitting }, watch, setValue } = useForm({
     resolver: zodResolver(schema),
     defaultValues: {
       razonSocial: 'S/N',
@@ -60,19 +60,26 @@ const FacturacionNueva = () => {
         setMetodosPago(metodosData);
         
         if (consultaData) {
+          const nombrePaciente = `${consultaData.paciente?.persona?.nombre} ${consultaData.paciente?.persona?.apellido}`;
+          const ciPaciente = consultaData.paciente?.persona?.ci || '0';
+          
           setItems([{
             id: 1, 
-            descripcion: `Consulta Médica - ${consultaData.paciente?.persona?.nombre} ${consultaData.paciente?.persona?.apellido}`,
+            descripcion: `Atención Médica Digital - ${nombrePaciente}`,
             precio: consultaData.precio || 150,
             cantidad: 1
           }]);
+
+          // PRE-FILL FORM
+          setValue('razonSocial', nombrePaciente.toUpperCase());
+          setValue('nitCi', ciPaciente);
         }
       } catch (err) {
         showToast('error', 'Error al cargar datos iniciales');
       }
     };
     fetchInitialData();
-  }, [consultaId]);
+  }, [consultaId, setValue]);
 
   const subtotal = items.reduce((acc, item) => acc + (item.precio * item.cantidad), 0);
   const total = subtotal - descuento;

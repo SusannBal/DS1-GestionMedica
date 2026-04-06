@@ -42,12 +42,17 @@ namespace GestionMedica.Aplication.Services
 
         public async Task Crear(FacturaDTO dto)
         {
-            if (dto.ConsultaId <= 0) throw new Exception("ConsultaId inválido.");
-            if (dto.UsuarioId <= 0) throw new Exception("UsuarioId inválido.");
-            if (dto.MetodoPagoId <= 0) throw new Exception("MetodoPagoId inválido.");
+            if (dto.ConsultaId <= 0) throw new Exception("Error: Se requiere una Consulta válida para procesar el pago.");
+            if (dto.UsuarioId <= 0) throw new Exception("Error: Se requiere un Usuario cajero válido.");
+            if (dto.MetodoPagoId <= 0) throw new Exception("Error: Debe seleccionar un método de pago.");
             
+            // PREVENCIÓN DE DUPLICADOS
+            var facturaExistente = await _repo.ObtenerPorConsultaIdAsync(dto.ConsultaId);
+            if (facturaExistente != null) 
+                throw new Exception($"Ya existe un pago registrado para la Consulta #{dto.ConsultaId}. Nro Factura: {facturaExistente.NroFactura}");
+
             var consulta = await _consultaRepo.ObtenerPorIdAsync(dto.ConsultaId);
-            if (consulta == null) throw new Exception("La consulta asociada no existe.");
+            if (consulta == null) throw new Exception("La consulta médica asociada no existe en el sistema.");
             
             var entity = new Factura
             {
@@ -61,9 +66,15 @@ namespace GestionMedica.Aplication.Services
                 MontoTotal = dto.MontoTotal,
                 FechaEmision = dto.FechaEmision,
                 NroFactura = dto.NroFactura,
-                Estado = dto.Estado
+                Estado = "Pagada"
             };
+            
             await _repo.CrearAsync(entity);
+
+            // ACTUALIZACIÓN AUTOMÁTICA DE ESTADO DE CONSULTA
+            // Una vez pagada, la consulta se marca como 'Atendido' (finalizada) en la agenda
+            consulta.Estado = "Atendido";
+            await _consultaRepo.ActualizarAsync(consulta);
         }
 
         public async Task Actualizar(int id, FacturaDTO dto)

@@ -24,6 +24,7 @@ const schema = z.object({
   numeroLicencia: z.string().min(3, 'Mínimo 3 caracteres').max(50),
   aniosExperiencia: z.string().min(1, 'Obligatorio'),
   horario: z.string().min(5, 'Especifique el turno'),
+  especialidadId: z.string().optional(),
 });
 
 const GestionStaff = () => {
@@ -68,14 +69,16 @@ const GestionStaff = () => {
         personaId: item.personaId?.toString() || '',
         numeroLicencia: item.numeroLicencia || '',
         aniosExperiencia: item.aniosExperiencia?.toString() || '0',
-        horario: item.horario || ''
+        horario: item.horario || '',
+        especialidadId: item.medicoEspecialidades?.[0]?.especialidadId?.toString() || ''
       });
     } else {
       reset({
         personaId: '',
         numeroLicencia: '',
         aniosExperiencia: '0',
-        horario: ''
+        horario: '',
+        especialidadId: ''
       });
     }
     setShowModal(true);
@@ -97,7 +100,7 @@ const GestionStaff = () => {
         const newMedico = await personalMedicoService.create(payload);
         // If the user selected an initial specialty (not in schema yet but logic-wise)
         if (data.especialidadId) {
-            await personalMedicoService.assignEspecialidad(newMedico.id, parseInt(data.especialidadId));
+            await personalMedicoService.assignEspecialidad(editingStaff ? editingStaff.id : newMedico.id, parseInt(data.especialidadId));
         }
         showToast('success', 'Personal médico registrado con éxito');
       }
@@ -230,7 +233,7 @@ const GestionStaff = () => {
                  <div className="space-y-3">
                     <label className="text-[10px] font-black text-neutral-400 uppercase tracking-widest px-2">Especialidad Principal</label>
                     <select 
-                       name="especialidadId"
+                       {...register('especialidadId')}
                        className="w-full h-14 px-6 bg-neutral-50 rounded-2xl border-none ring-1 ring-neutral-200 focus:ring-2 focus:ring-primary-800 transition-all text-sm font-bold"
                     >
                       <option value="">Seleccione una especialidad...</option>

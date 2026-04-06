@@ -24,6 +24,15 @@ namespace GestionMedica.Aplication.Services
             if (dto.EspecialidadId <= 0) throw new Exception("EspecialidadId inválido.");
             if (dto.PersonalMedicoId <= 0) throw new Exception("PersonalMedicoId inválido.");
             
+            // Reemplazar especialidades existentes (Lógica de Especialidad Principal)
+            var existentes = await _repo.ObtenerTodosAsync();
+            var filtrados = existentes.FindAll(me => me.PersonalMedicoId == dto.PersonalMedicoId);
+            
+            foreach (var s in filtrados)
+            {
+                await _repo.EliminarAsync(s.Id);
+            }
+
             var entity = new MedicoEspecialidad
             {
                 EspecialidadId = dto.EspecialidadId,
